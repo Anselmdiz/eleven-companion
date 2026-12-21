@@ -29,13 +29,18 @@ class Hardware:
         return "qwen3.5:2b"
 
     @property
+    def idle_timeout(self) -> str | int:
+        # Keep the large profile warm. Give memory back to the game on smaller PCs.
+        return {"qwen3.5:2b": "2m", "qwen3.5:4b": "5m"}.get(self.recommended, -1)
+
+    @property
     def game_threads(self) -> int:
         return max(1, min(6, self.threads // 2))
 
     def speech_model(self, gpu: bool, gaming: bool) -> str:
         if gpu and not gaming and self.vram_mb >= 11520 and self.ram_gb >= 16:
             return "large-v3-turbo"
-        if not gpu and (self.threads <= 6 or self.ram_gb < 12 or gaming):
+        if self.ram_gb < 12 or (not gpu and (self.threads <= 6 or gaming)):
             return "base"
         return "small"
 

@@ -29,7 +29,9 @@ Older language settings are ignored. Updates keep existing data and do not requi
 
 Open **Settings → AI model (Ollama)** to check the recommendation and the active speech engine. Users upgrading from 1.0 keep their existing model and can select **Recommended** to switch. If game performance drops, try **Gaming mode** and restart the app. A manually selected speech model takes priority over automatic tuning.
 
-The installer includes the Vulkan speech runtime. On NVIDIA cards the app retrieves missing CUDA libraries from the official Windows wheels on PyPI and verifies their SHA-256 digests. If setup fails, speech recognition falls back to CPU. Check your connection, update your graphics driver and restart to retry.
+The default `ollama_keep_alive = "auto"` in new installations lets Ollama release idle models after 2 minutes on the 2B hardware profile or 5 minutes on the 4B profile. The 9B profile keeps them warm. Existing configuration files remain unchanged. You can set this value in config.toml and restart to opt in after upgrading.
+
+The installer includes the Vulkan speech runtime. On NVIDIA cards the app checks for compatible cuBLAS files installed with Ollama and verifies both SHA-256 digests before reuse. When needed it retrieves missing libraries from the official Windows wheels on PyPI and verifies their SHA-256 digests. The cuDNN package is a fallback for engines that request it. If setup fails, speech recognition falls back to CPU. Check your connection, update your graphics driver and restart to retry.
 
 ## Troubleshooting
 

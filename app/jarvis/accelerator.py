@@ -66,13 +66,57 @@ def install(root, url, digest, names, fetch, progress):
     return folder
 
 
-def prepare_cuda(data_dir: Path, progress=None):
+# Known Windows x64 pair tested with the packaged CTranslate2. Check both
+# files before loading either. Never search PATH or add Ollama to the DLL path.
+OLLAMA_BLAS = {
+    "cublasLt64_12.dll": "4b693175a00b81ab43def077a2040e8710a928c4d4370f8e7d5f9fea9ab116e6",
+    "cublas64_12.dll": "05b127a7bb0afe17b5354ce3fa04380ae4d462e57e06cc9aeb4acf1242d2862d",
+}
+
+
+def _load_library(path: Path):
+    import ctypes
+    # LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32
+    return ctypes.WinDLL(str(path), winmode=0x900)
+
+
+def reuse_ollama() -> bool:
+    for variable, subfolder in (("LOCALAPPDATA", "Programs"), ("ProgramFiles", "")):
+        base = os.environ.get(variable)
+        if not base or not Path(base).is_absolute():
+            continue
+        folder = Path(base) / subfolder / "Ollama/lib/ollama/cuda_v12"
+        try:
+            for name, digest in OLLAMA_BLAS.items():
+                with (folder / name).open("rb") as stream:
+                    if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                        break
+            else:
+                libraries = [_load_library(folder / name) for name in OLLAMA_BLAS]
+                _handles.extend(libraries)
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def _register(folder: Path):
+    _handles.append(os.add_dll_directory(str(folder)))
+    os.environ["PATH"] = str(folder) + os.pathsep + os.environ.get("PATH", "")
+
+
+def prepare_cuda(data_dir: Path, progress=None, *, compatibility=False):
+    """Use existing libraries first. cuDNN is only for engines that request it."""
     from jarvis.bootstrap import bundle_dir
+    url, digest, names = PACKAGES[1 if compatibility else 0]
     bundle = bundle_dir()
-    # Version 1.0 already shipped these libraries next to CTranslate2.
-    if bundle and all((bundle / name).is_file() for _, _, names in PACKAGES for name in names):
+    if bundle and all((bundle / name).is_file() for name in names):
         return
-    for url, digest, names in PACKAGES:
-        folder = install(data_dir.resolve() / "cuda", url, digest, names, download, progress)
-        _handles.append(os.add_dll_directory(str(folder)))
-        os.environ["PATH"] = str(folder) + os.pathsep + os.environ.get("PATH", "")
+    root = data_dir.resolve() / "cuda"
+    cached = root / digest
+    if all((cached / name).is_file() for name in names):
+        _register(cached)
+        return
+    if not compatibility and reuse_ollama():
+        return
+    _register(install(root, url, digest, names, download, progress))

@@ -10,8 +10,8 @@ voice_en = "en_US-ryan-medium"
 # false: the microphone opens only while the key is held. true: always open, keeps 0.5 s before the press.
 mic_preroll = false
 ollama_url = "http://localhost:11434"
-# How long Ollama keeps the models loaded after a call (-1 = always; Pause unloads them).
-ollama_keep_alive = -1
+# Auto releases idle models on smaller PCs. Set a duration or -1 to keep them warm.
+ollama_keep_alive = "auto"
 data_dir = "data"
 log_dir = "logs"
 web_timeout_s = 8

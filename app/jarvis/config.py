@@ -62,7 +62,10 @@ def load_config(path: Path) -> Config:
     if kwargs.get("llm_model") == "auto":
         from jarvis.performance import hardware
         kwargs["llm_model"] = hardware().recommended
-    if kwargs.get("gaming_mode") and kwargs.get("ollama_keep_alive", -1) == -1:
+    if kwargs.get("ollama_keep_alive") == "auto":
+        from jarvis.performance import hardware
+        kwargs["ollama_keep_alive"] = "2m" if kwargs.get("gaming_mode") else hardware().idle_timeout
+    elif kwargs.get("gaming_mode") and kwargs.get("ollama_keep_alive", -1) == -1:
         kwargs["ollama_keep_alive"] = "2m"
     return Config(**kwargs)
 

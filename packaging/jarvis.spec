@@ -64,12 +64,36 @@ a = Analysis(
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
+    runtime_hooks=[str(HERE / "worker_defaults.py")],
     excludes=["tkinter", "pytest", "nvidia"],
     noarchive=False,
 )
-# CTranslate2 hooks may still collect optional DLLs from the build machine.
-a.binaries = [entry for entry in a.binaries
-              if not Path(entry[0]).name.lower().startswith(("cudnn", "cublas", "nvblas", "nvrtc"))]
+
+# PyInstaller can collect private server DLLs a second time at the bundle root.
+server_dlls = {Path(e[0]).name for e in a.binaries + a.datas
+               if Path(e[0]).parent == Path("whisper-vulkan") and e[0].lower().endswith(".dll")}
+
+
+def needed(entry):
+    path = Path(entry[0])
+    if path.name.lower().startswith(("cudnn", "cublas", "nvblas", "nvrtc")):
+        return False
+    if path.parent == Path(".") and path.name in server_dlls:
+        return False
+    # English speech uses the eSpeak base files and English dictionaries.
+    if "espeak-ng-data" in path.parts and path.name.endswith("_dict"):
+        return path.name == "en_dict"
+    # ONNX Runtime's Python bindings include the runtime. No C API consumer.
+    return path.as_posix() not in {
+        "onnxruntime/capi/onnxruntime.dll",
+        "piper_tts/hebrew/nakdimon.onnx",
+        "piper_tts/lithuanian/lt_kirciai.tsv",
+        "piper_tts/tashkeel/model.onnx",
+    }
+
+
+a.binaries = list(filter(needed, a.binaries))
+a.datas = list(filter(needed, a.datas))
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz,

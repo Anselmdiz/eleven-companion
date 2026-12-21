@@ -19,7 +19,7 @@ The Windows installer is unsigned. Check the SHA-256 file on the release page be
 
 ## Performance settings
 
-New installations select a local Qwen 3.5 model using total system RAM and dedicated GPU memory. The selection is a starting point. Memory available during gameplay and driver support vary.
+On first launch the app checks system RAM and dedicated GPU memory locally. It downloads **one** Qwen 3.5 chat model if missing. The smaller nomic-embed-text model powers wiki search. Speech uses a separate recognition model and the selected voice. No other Qwen sizes or voice packs are preloaded.
 
 | Detected hardware | Recommended model |
 | --- | --- |
@@ -27,11 +27,11 @@ New installations select a local Qwen 3.5 model using total system RAM and dedic
 | At least 16 GB RAM and a 6–10 GB class GPU | Qwen 3.5 4B |
 | Smaller or unknown configuration | Qwen 3.5 2B |
 
-Updates keep your existing choices. Open **Settings → AI model (Ollama)** to see the detected hardware and use **Recommended** to opt into automatic model selection. Choose **Qwen 3.5 (9B)** to request it directly. The app downloads a missing model before switching.
+On new installs the 2B and 4B hardware profiles release idle Ollama models after two and five minutes respectively. The next answer can take longer while the model reloads. The 9B profile keeps models warm. Updates keep your existing choices and leave downloaded models and caches in place. Open **Settings → AI model (Ollama)** to see the detected hardware and use **Recommended** to opt into automatic model selection. Choose **Qwen 3.5 (9B)** to request it directly. The app downloads a missing model before switching.
 
 **Gaming mode** caps CPU threads and uses lighter automatic speech recognition. With default settings it lets Ollama unload idle models after two minutes. Restart Eleven Companion after changing this setting.
 
-Speech recognition uses CUDA on supported NVIDIA systems, the included Vulkan engine on supported AMD and Intel systems, or the CPU. Initial NVIDIA setup downloads about 1.25 GB of runtime libraries from PyPI if needed. A bundled sample measures speech recognition speed locally. Automatic live transcription stays off on CPU or when the sample takes over 500 ms. The [Ollama hardware guide](https://docs.ollama.com/gpu) covers GPU support for the chat model separately.
+Speech recognition uses CUDA on supported NVIDIA systems, the included Vulkan engine on supported AMD and Intel systems, or the CPU. NVIDIA setup can reuse verified cuBLAS libraries from Ollama. Otherwise it downloads cuBLAS from PyPI (about 553 MB). The additional cuDNN package is only requested if the speech engine reports a cuDNN error. A bundled sample measures speech recognition speed locally. Automatic live transcription stays off on CPU or when the sample takes over 500 ms. The [Ollama hardware guide](https://docs.ollama.com/gpu) covers GPU support for the chat model separately.
 
 ## What you can ask
 

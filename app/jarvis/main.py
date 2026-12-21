@@ -826,7 +826,7 @@ class JarvisApp:
         except Exception as e:  # noqa: BLE001
             log.warning("whisper prompt refresh failed: %s", e)
 
-    def _load_transcriber(self, cfg: Config, prompt: str):
+    def _load_transcriber(self, cfg: Config, prompt: str, *, retry_cudnn=True):
         d = self.deps
         try:
             t = d.transcriber(cfg, cfg.whisper_device, prompt)
@@ -847,10 +847,23 @@ class JarvisApp:
                 log.exception("whisper load failed")
                 self.publish({"type": "error", "text": f"Whisper unavailable. {e}"})
                 return FailedTranscriber(e)
-            log.warning("whisper on %s failed (%s): falling back to CPU", getattr(t, "device", "?"), e)
+            retry = (retry_cudnn and t.device == "cuda" and bootstrap.is_frozen()
+                     and d.transcriber is _default_transcriber and "cudnn" in str(e).lower())
+            log.warning("whisper on %s failed (%s)", t.device, e)
             close = getattr(t, "close", None)
             if callable(close):
                 close()
+        # Release GPU resources before retrying or falling back to CPU.
+        del t
+        if retry:
+            from jarvis.accelerator import prepare_cuda
+            try:
+                prepare_cuda(cfg.data_dir, lambda msg: self.setup_event(
+                    "whisper", "running", name=cfg.whisper_model, text=msg), compatibility=True)
+            except Exception:
+                log.warning("cuDNN unavailable, using CPU speech", exc_info=True)
+            else:
+                return self._load_transcriber(cfg, prompt, retry_cudnn=False)
         try:
             t = d.transcriber(cfg, "cpu", prompt)
             t.load()
