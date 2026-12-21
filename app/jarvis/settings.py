@@ -49,6 +49,7 @@ class Field:
 
 SCHEMA: dict[str, Field] = {
     "hotkey": Field(str, "scroll_lock", nonempty=True),
+    "controller_bindings": Field(list, []),
     "input_device": Field(str, ""),  # "" = system default (communications mic)
     "output_device": Field(str, ""),  # "" = system default, "communications" = follow it
     "voice_speaker": Field(int, 0, min=0),
@@ -88,6 +89,12 @@ def _check(key: str, value: Any) -> Any:
         value = float(value)
     if f.type is not bool and isinstance(value, bool) or not isinstance(value, f.type):
         raise SettingsError(f"{key}: expected {f.type.__name__}")
+    if key == "controller_bindings":
+        from jarvis.controllers import validate_bindings
+        try:
+            return validate_bindings(value)
+        except ValueError as exc:
+            raise SettingsError(str(exc)) from exc
     if f.type is str:
         value = value.strip()
         if _CONTROL.search(value):
@@ -220,6 +227,8 @@ def _render(path: Path, changes: dict) -> str:
 
 
 def _toml_value(v: Any) -> str:
+    if isinstance(v, list):
+        return json.dumps(v, ensure_ascii=False)
     if isinstance(v, bool):
         return "true" if v else "false"
     if isinstance(v, (int, float)):

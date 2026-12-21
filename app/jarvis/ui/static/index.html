@@ -264,6 +264,14 @@
           <span class="row"><code id="hotkey-name">?</code>
           <button type="button" id="btn-capture" class="btn">Press a key to change</button></span>
         </label>
+        <div class="controller-ptt" id="controller-ptt" hidden>
+          <div class="row">
+            <span>Controller push-to-talk</span>
+            <button type="button" class="btn" id="pad-add">Add shortcut</button>
+          </div>
+          <div id="pad-bindings"></div>
+          <small id="pad-hint" role="status"></small>
+        </div>
         <label>Microphone <select data-key="input_device" id="input_device"></select></label>
         <label>Audio output <select data-key="output_device" id="output_device"></select>
           <small>For Bluetooth headsets, select the communications device you use in Discord.</small></label>

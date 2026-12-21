@@ -27,6 +27,9 @@ def open_window(url: str, title: str = "Eleven Companion", on_top: bool = False,
     except Exception:  # noqa: BLE001 - an older pywebview: the exe icon only
         log.debug("window icon hook unavailable", exc_info=True)
     if start:
+        if sys.platform == "win32" and ICO.is_file():
+            # WinForms otherwise extracts the Python interpreter's icon in DEV.
+            start_kw.setdefault("icon", str(ICO))
         webview.start(**start_kw)
     return _window
 
@@ -54,7 +57,15 @@ def set_window_icon(title: str, platform: str = sys.platform) -> bool:
         return False
     try:
         import ctypes  # noqa: PLC0415
-        u = ctypes.windll.user32
+        from ctypes import wintypes
+        u = ctypes.WinDLL("user32", winmode=0x800)
+        u.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+        u.FindWindowW.restype = wintypes.HWND
+        u.LoadImageW.argtypes = [wintypes.HINSTANCE, wintypes.LPCWSTR, wintypes.UINT,
+                                 ctypes.c_int, ctypes.c_int, wintypes.UINT]
+        u.LoadImageW.restype = wintypes.HANDLE
+        u.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+        u.SendMessageW.restype = wintypes.LPARAM
         hwnd = u.FindWindowW(None, title)
         if not hwnd:
             return False

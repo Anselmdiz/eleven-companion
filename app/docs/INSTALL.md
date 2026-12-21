@@ -19,7 +19,7 @@ The first model answers questions. The automatic preset uses qwen3.5:4b on 6–1
 
 1. If building from source, keep the full project together and run `packaging\build.bat`. It checks prerequisites, prepares the Python environment, bundles Eleven Companion with PyInstaller and builds `dist\ElevenCompanionSetup.exe` with Inno Setup. The first build can take several minutes.
 2. Quit Eleven Companion from the system tray. Run the installer and keep the original install directory when updating. The default is `%LOCALAPPDATA%\Eleven Companion`.
-3. Start Eleven Companion from the desktop shortcut. Let the language model, English voice, speech recognition and wiki finish loading. Indexing the full wiki takes longer than subsequent launches.
+3. Open **11 Companion** from the desktop or Start menu. Look for the blue crystal. Let the language model, English voice, speech recognition and wiki finish loading. Indexing the full wiki takes longer than subsequent launches.
 4. Open **Settings** to select a microphone, audio output, hotkey and public character name. Use the same key for Discord Push to Mute. For Auction House prices, enter the optional PSXI token in Settings. Never enter your game password.
 5. Hold Scroll Lock and ask “Where can I fish Moat Carp?” Release the key to hear the answer.
 

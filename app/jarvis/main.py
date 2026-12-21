@@ -1018,6 +1018,9 @@ class JarvisApp:
             set_model=self.set_model,
             set_hotkey=self.set_hotkey,
             capture_key=self.capture_key,
+            set_controller=self.set_controller,
+            capture_controller=self.capture_controller if self.use_hotkey and self.deps.platform == "win32" else None,
+            cancel_controller=self.cancel_controller,
             set_devices=self.set_devices,
             set_voice=self.set_voice,
             set_paused=self.set_paused,
@@ -1088,6 +1091,9 @@ class JarvisApp:
         except Exception as e:  # noqa: BLE001
             log.exception("hotkey listener failed")
             self.publish({"type": "error", "text": f"Hotkey unavailable. {e}"})
+        bindings = self.settings().get("controller_bindings")
+        if bindings and self.deps.platform == "win32":
+            self.set_controller(bindings)
 
     # keyboard hook thread: O(1) work only
     def _press(self) -> None:
@@ -1315,6 +1321,20 @@ class JarvisApp:
         if self.listener is None:
             raise RuntimeError("Hotkey is inactive")
         self.listener.set_key(name)
+
+    def set_controller(self, bindings: list[str]) -> None:
+        if self.listener is None:
+            raise RuntimeError("Hotkeys are inactive.")
+        self.listener.controller.set_bindings(bindings)
+
+    def capture_controller(self) -> str:
+        if self.listener is None:
+            raise RuntimeError("Hotkeys are inactive.")
+        return self.listener.controller.capture()
+
+    def cancel_controller(self) -> None:
+        if self.listener is not None:
+            self.listener.controller.cancel()
 
     def capture_key(self, timeout: float) -> str | None:
         from pynput import keyboard

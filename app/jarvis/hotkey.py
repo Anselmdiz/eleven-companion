@@ -4,6 +4,7 @@ from __future__ import annotations
 import threading
 from typing import Callable
 
+from jarvis.controllers import ControllerInput
 from jarvis.logs import get_logger
 
 log = get_logger(__name__)
@@ -27,6 +28,8 @@ class HotkeyListener:
         self._paused = False
         self._key = parse_key(key)
         self._down = False
+        self._pad_down = False
+        self.controller = ControllerInput(self._controller_changed)
         self._lock = threading.Lock()
         self._listener = None
 
@@ -39,19 +42,26 @@ class HotkeyListener:
         """Pausing while the key is held releases it now (never leave the mic open)."""
         with self._lock:
             self._paused = bool(value)
-            was_down = self._down and self._paused
-            if was_down:
-                self._down = False
-        if was_down:
-            self._call(self.on_release)
+            if self._paused and (self._down or self._pad_down):
+                self._down = self._pad_down = False
+                self._call(self.on_release)
 
     def set_key(self, name: str) -> None:
         k = parse_key(name)  # raises before changing anything
         with self._lock:
-            was_down = self._down
+            was_down = self._down and not self._pad_down
             self._key, self._down = k, False
-        if was_down:
-            self._call(self.on_release)
+            if was_down:
+                self._call(self.on_release)
+
+    def _controller_changed(self, active: bool) -> None:
+        # Serialize input edges. Only the first press and final release reach Session.
+        with self._lock:
+            if self._paused or self._pad_down == active:
+                return
+            self._pad_down = active
+            if not self._down:
+                self._call(self.on_press if active else self.on_release)
 
     def start(self) -> None:
         from pynput import keyboard
@@ -61,6 +71,8 @@ class HotkeyListener:
         self._listener.start()
 
     def stop(self) -> None:
+        self.paused = True
+        self.controller.stop()
         if self._listener is not None:
             self._listener.stop()
             self._listener = None
@@ -79,14 +91,16 @@ class HotkeyListener:
             if self._paused or not self._match(key) or self._down:
                 return  # auto-repeat: one press until release
             self._down = True
-        self._call(self.on_press)
+            if not self._pad_down:
+                self._call(self.on_press)
 
     def _on_release(self, key) -> None:
         with self._lock:
             if not self._match(key) or not self._down:
                 return
             self._down = False  # delivered even if paused meanwhile: the press was
-        self._call(self.on_release)
+            if not self._pad_down:
+                self._call(self.on_release)
 
     @staticmethod
     def _call(fn) -> None:

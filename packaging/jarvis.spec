@@ -6,6 +6,7 @@
 # keys and data are created at run time under %LOCALAPPDATA%\Eleven Companion.
 import os
 import hashlib
+from importlib.metadata import distribution
 import zipfile
 from pathlib import Path
 
@@ -27,6 +28,11 @@ datas = [
     (str(APP / "data" / "lore_pages.toml"), "data"),               # FF Wiki list (ffwiki_lore)
 ]
 binaries = []
+# Ship only the controller runtime from the SDL wheel, plus its redistribution notice.
+sdl = distribution("pysdl2-dll")
+notice = next(f for f in sdl.files if f.as_posix().endswith("/libs/SDL2/README-SDL.txt"))
+datas.append((str(sdl.locate_file(notice)), "controller"))
+binaries.append((str(sdl.locate_file("sdl2dll/dll/SDL2.dll")), "controller"))
 hiddenimports = [
     "jarvis.main", "diag.diagnose",
     "uvicorn.logging", "uvicorn.loops.auto", "uvicorn.protocols.http.auto",

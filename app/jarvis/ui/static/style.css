@@ -173,6 +173,12 @@ main h1 { margin:0 0 14px; font:normal 27px/1.2 var(--display); letter-spacing:1
 .wiki .btn { margin-left: auto; }
 
 .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+.controller-ptt { padding:8px 0 12px; border-block:1px solid var(--line); }
+.controller-ptt .row { justify-content:space-between; }
+.controller-ptt small { display:block; margin-top:7px; color:var(--muted); line-height:1.4; }
+.controller-ptt code { color:var(--accent); overflow-wrap:anywhere; flex:1; }
+.controller-ptt .btn { font-size:14px; padding:5px 10px; }
+.controller-ptt[aria-busy=true] small { color:var(--accent); }
 fieldset { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 10px 16px 14px; }
 legend { color: var(--accent); font-weight: 700; padding: 0 6px; }
 .voice-picker { padding:5px 0 12px; border-bottom:1px solid var(--line); }

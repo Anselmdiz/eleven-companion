@@ -80,6 +80,9 @@ class UiHooks:
     set_model: Optional[Callable[[str], None]] = None              # next turn uses it; unload old
     set_hotkey: Optional[Callable[[str], None]] = None             # raises ValueError if unknown
     capture_key: Optional[Callable[[float], Optional[str]]] = None  # next key name, or None
+    set_controller: Optional[Callable[[list[str]], None]] = None
+    capture_controller: Optional[Callable[[], str]] = None
+    cancel_controller: Optional[Callable[[], None]] = None
     list_input_devices: Optional[Callable[[], list]] = None        # default: jarvis.ui.devices
     list_output_devices: Optional[Callable[[], list]] = None
     set_devices: Optional[Callable[[str, str], None]] = None       # (input name, output choice)
@@ -1009,6 +1012,7 @@ def create_app(hooks: UiHooks, publish_bus: PublishBus, config_path: Path | None
             applied.append("hotkey")
         elif "hotkey" in changed:
             pending.append("hotkey")
+        apply({"controller_bindings"}, hooks.set_controller, s["controller_bindings"])
         apply({"llm_model"}, hooks.set_model, s["llm_model"])
         old_model = before.get("llm_model")
         if "llm_model" in applied and old_model and old_model != s["llm_model"]:
@@ -1052,6 +1056,20 @@ def create_app(hooks: UiHooks, publish_bus: PublishBus, config_path: Path | None
         pending.extend(sorted(rest - live_free))
         return {"settings": s, "applied": sorted(set(applied)), "pending": sorted(set(pending)),
                 "restart_required": res["restart_required"] or bool(pending)}
+
+    @app.post("/controller/capture")
+    def capture_controller():
+        try:
+            return {"binding": _need(hooks.capture_controller, "Controller capture")()}
+        except TimeoutError as e:
+            raise HTTPException(408, str(e)) from e
+        except RuntimeError as e:
+            raise HTTPException(409, str(e)) from e
+
+    @app.post("/controller/cancel")
+    def cancel_controller():
+        _need(hooks.cancel_controller, "Controller capture")()
+        return {"cancelled": True}
 
     @app.post("/hotkey/capture")
     def capture_key(body: dict = Body(default={})):

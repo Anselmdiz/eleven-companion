@@ -296,7 +296,7 @@
       fitAll(); if (wantBottom) revealLatest();
     }
     if (name === "settings") loadSettings();
-    else stopPreview();
+    else { stopPreview(); cancelPadCapture(); }
     if (name === "character") {
       showSub("sheet");
       loadCharacter(false, shortcut);
@@ -1012,6 +1012,7 @@
       else el.value = v;
     });
     $("hotkey-name").textContent = settings.hotkey || "?";
+    paintPadBindings();
     $("out-volume").textContent = Math.round((settings.tts_volume ?? 1) * 100) + " %";
     const speed = 1 / (settings.tts_length_scale || 1);
     $("speed").value = speed.toFixed(2); $("out-speed").textContent = "× " + speed.toFixed(2);
@@ -1209,6 +1210,7 @@
     } catch (e) { showError("Unable to load settings. " + e.message); }
   }
   function applyCaps() {
+    $("controller-ptt").hidden = !caps.capture_controller;
     const need = { "btn-capture": "capture_key", "btn-char": "check_character", "btn-cache": "clear_cache",
       "btn-pause": "set_paused", "btn-wiki": "on_update_wiki", "btn-wiki2": "on_update_wiki", "btn-graph": "rebuild_graph",
       "btn-ask": "ask_text", "btn-diag-quick": "run_diag", "btn-diag-full": "run_diag" };
@@ -1263,6 +1265,63 @@
     const name = $("pull-name").value.trim(); if (!name) return;
     try { await api("POST", "/models/pull", { name }); $("pull-state").textContent = name + " starting…"; }
     catch (e) { showError(e.message); }
+  });
+  let padCapture = null, padSaving = false;
+  const padHint = "Add a button or combination on any connected controller. The game still receives these buttons.";
+  function padLabel(binding) {
+    const names = {A:"A / ×", B:"B / ○", X:"X / □", Y:"Y / △", LT:"LT / L2", RT:"RT / R2",
+      LB:"LB / L1", RB:"RB / R1", LS:"LS / L3", RS:"RS / R3", Back:"Back / Share", Start:"Start / Options",
+      Up:"D-pad ↑", Down:"D-pad ↓", Left:"D-pad ←", Right:"D-pad →"};
+    return binding.split("+").map(k => names[k] || k.replace(/^B(\d+)$/, "Button $1")
+      .replace(/^H(\d+)(\w+)$/, "Hat $1 $2")).join(" + ");
+  }
+  function paintPadBindings(message) {
+    const list = $("pad-bindings"), add = $("pad-add");
+    const bindings = settings.controller_bindings || [];
+    list.replaceChildren();
+    $("controller-ptt").setAttribute("aria-busy", String(!!padCapture));
+    add.textContent = padCapture ? "Cancel" : "Add shortcut";
+    add.disabled = padSaving || !!padCapture?.cancelled;
+    $("pad-hint").textContent = message || (padCapture
+      ? "Release all buttons, then hold your shortcut and let go within 15 seconds." : padHint);
+    for (const binding of bindings) {
+      const row = document.createElement("div"), label = document.createElement("code");
+      row.className = "row";
+      label.textContent = padLabel(binding);
+      const remove = document.createElement("button");
+      remove.type = "button"; remove.className = "btn";
+      remove.textContent = "Remove";
+      remove.setAttribute("aria-label", "Remove " + label.textContent);
+      remove.disabled = !!padCapture || padSaving;
+      remove.onclick = () => savePadBindings(bindings.filter(b => b !== binding));
+      row.append(label, remove); list.append(row);
+    }
+  }
+  async function savePadBindings(bindings) {
+    padSaving = true;
+    paintPadBindings("Saving…");
+    try { await save({controller_bindings: bindings}); }
+    catch { /* save already reports errors */ }
+    finally { padSaving = false; paintPadBindings(); }
+  }
+  function cancelPadCapture() {
+    if (!padCapture || padCapture.cancelled) return;
+    padCapture.cancelled = true;
+    paintPadBindings("Cancelling…");
+    api("POST", "/controller/cancel").catch(() => {});
+  }
+  $("pad-add").addEventListener("click", async () => {
+    if (padCapture) return cancelPadCapture();
+    const request = padCapture = {cancelled: false};
+    paintPadBindings();
+    let result, message;
+    try { result = await api("POST", "/controller/capture"); }
+    catch (e) { message = e.message; }
+    padCapture = null;
+    if (request.cancelled || !result) return paintPadBindings(request.cancelled ? "" : message);
+    const saved = settings.controller_bindings || [];
+    if (saved.includes(result.binding)) return paintPadBindings("That shortcut is already assigned.");
+    await savePadBindings([...saved, result.binding]);
   });
   $("btn-capture").addEventListener("click", async () => {
     const b = $("btn-capture"); b.disabled = true; b.textContent = "Press the new key…";

@@ -1,50 +1,79 @@
-"""The Eleven Companion logo, drawn in code: a gold crystal crossed by a voice wave, on a dark tile.
+"""Generate the faceted blue crystal for Windows, the tray and the web UI.
 
-`python -m jarvis.brand` writes ui/static/brand/icon-*.png and packaging/jarvis.ico.
-The tray uses logo() directly (grey when paused)."""
+Run python -m jarvis.brand to rebuild the PNGs and multi-resolution ICO.
+"""
 from __future__ import annotations
 
 from pathlib import Path
 
-BG = (13, 16, 22, 255)
-EDGE = (217, 182, 119, 255)      # --accent
-LIGHT = (240, 214, 160, 255)
-MID = (217, 182, 119, 255)
-DARK = (150, 116, 62, 255)
-DEEP = (104, 78, 40, 255)
-WAVE = (13, 16, 22, 255)
-SIZES = (16, 24, 32, 48, 64, 128, 256)
+SIZES = (16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
 
 
-def _grey(c):
-    v = int(0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2])
-    return (v, v, v, c[3])
+def logo(size: int = 256, paused: bool = False):
+    from PIL import Image, ImageDraw, ImageOps
 
+    # Render each size separately so small system icons keep their silhouette.
+    image = Image.new("RGBA", (1024, 1024))
+    draw = ImageDraw.Draw(image)
+    small = size <= 32
+    left = 173 if small else 209
+    top, bottom = (512, 24), (512, 1000)
+    a, b = (left, 347), (left + 42, 678)
+    c, d = (1024 - left, 347), (982 - left, 678)
+    p, q = (409, 305), (427, 706)
+    r, s = (652, 363), (627, 633)
+    silhouette = [top, c, d, bottom, b, a, top]
 
-def logo(size: int = 256, paused: bool = False, tile: bool = True):
-    from PIL import Image, ImageDraw  # noqa: PLC0415
-    S = 1024  # drawn large, scaled down smooth
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    col = (lambda c: _grey(c)) if paused else (lambda c: c)
-    if tile:
-        d.rounded_rectangle([24, 24, S - 24, S - 24], radius=210, fill=BG, outline=col(EDGE),
-                            width=22 if size > 32 else 48)
-    cx, top, bot, mid_y, half = S // 2, 105, S - 105, 400, 300
-    shoulder = (mid_y + 70)
-    # crystal: four facets (top-left light, top-right mid, bottom-left dark, bottom-right deep)
-    d.polygon([(cx, top), (cx - half, mid_y), (cx, shoulder)], fill=col(LIGHT))
-    d.polygon([(cx, top), (cx + half, mid_y), (cx, shoulder)], fill=col(MID))
-    d.polygon([(cx - half, mid_y), (cx, shoulder), (cx, bot)], fill=col(DARK))
-    d.polygon([(cx + half, mid_y), (cx, shoulder), (cx, bot)], fill=col(DEEP))
-    # voice wave: five rounded bars across the crystal's waist
-    heights = (90, 190, 280, 190, 90) if size > 32 else (170, 300, 170)
-    bw, gap = (46, 34) if size > 32 else (80, 60)
-    x0 = cx - (len(heights) * bw + (len(heights) - 1) * gap) // 2
-    for i, h in enumerate(heights):
-        x = x0 + i * (bw + gap)
-        d.rounded_rectangle([x, shoulder - h // 2, x + bw, shoulder + h // 2], radius=bw // 2, fill=WAVE)
-    return img.resize((size, size), Image.LANCZOS)
+    def facet(color, *points):
+        draw.polygon(points, fill=color)
+
+    facet("#1248a5", *silhouette)
+    facet("#a9f8ff", top, a, p)
+    facet("#4ccfff", top, p, r)
+    facet("#2978f9", top, r, c)
+    facet("#24bcff", a, p, q, b)
+    facet("#1785ff", p, r, s, q)
+    facet("#1642ca", r, c, d, s)
+    facet("#195fe6", b, q, bottom)
+    facet("#173ab5", q, s, bottom)
+    facet("#0a257d", s, d, bottom)
+
+    # Reflected light across the cut faces.
+    facet("#e2ffff", top, p, (328, 321))
+    facet("#7defff", p, r, (421, 577))
+    facet("#32ccff", (421, 577), r, q)
+    facet("#0c60ef", q, s, r)
+    facet("#5bdcff", a, b, (360, 513))
+    facet("#66e9ff", b, q, bottom)
+    facet("#1f88ff", q, s, bottom)
+    facet("#2562ee", s, c, d)
+    facet("#44dfff", c, d, (737, 495))
+    facet("#75eaff", top, c, (660, 240))
+    if not small:
+        facet("#c6ffff", a, (302, 328), b)
+        facet("#50e2ff", q, (545, 662), bottom)
+        facet("#658bff", s, d, (713, 655))
+        facet("#c6fbff", top, (465, 319), p)
+        draw.line([a, p, r, c], fill="#b9fbff", width=6)
+        draw.line([b, q, s, d], fill="#91ebff", width=5)
+        draw.line([top, r, s, bottom], fill="#78bcff", width=5)
+    draw.line([top, p, q, bottom], fill="#d0ffff", width=22 if small else 9)
+    draw.line(silhouette, fill="#82e2ff", width=24 if small else 10, joint="curve")
+    draw.line([b, a, top], fill="#edffff", width=26 if small else 13, joint="curve")
+
+    def glint(x, y, radius):
+        t = radius // 6
+        facet("#f4ffff", (x, y-radius), (x+t, y-t), (x+radius, y), (x+t, y+t),
+              (x, y+radius), (x-t, y+t), (x-radius, y), (x-t, y-t))
+
+    if not small:
+        glint(287, 343, 105)
+        glint(754, 645, 56)
+    if paused:
+        alpha = image.getchannel("A")
+        image = ImageOps.grayscale(image).convert("RGBA")
+        image.putalpha(alpha)
+    return image.resize((size, size), Image.Resampling.LANCZOS)
 
 
 def write_all(root: Path | None = None) -> list[Path]:
@@ -57,7 +86,7 @@ def write_all(root: Path | None = None) -> list[Path]:
         logo(s).save(p)
         written.append(p)
     ico = out_dir / "jarvis.ico"
-    logo(256).save(ico, sizes=[(s, s) for s in SIZES])
+    logo(256).save(ico, sizes=[(s, s) for s in SIZES], append_images=[logo(s) for s in SIZES[:-1]])
     written.append(ico)
     return written
 

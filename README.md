@@ -15,6 +15,8 @@ A voice and text assistant for HorizonXI on Windows. Ask about gear, routes, fis
 3. In **Settings**, choose your microphone and add your public HorizonXI character name if you want personalized answers.
 4. Hold **Scroll Lock**, ask “Where can I fish Moat Carp?” and release. You can also type a question in **Companion**.
 
+Look for the blue crystal **11 Companion** shortcut on your desktop or in the Start menu. To talk with a controller, open **Settings → Hotkey & microphone → Add shortcut**. Hold a button or combination on one controller and release it. You can add several shortcuts and keep using the keyboard. Choose buttons that won't interfere with your game.
+
 The Windows installer is unsigned. Check the SHA-256 file on the release page before running it. For installation details, updates or troubleshooting, see [Install on Windows](app/docs/INSTALL.md).
 
 ## Performance settings

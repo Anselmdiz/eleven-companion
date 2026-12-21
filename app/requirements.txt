@@ -5,6 +5,7 @@ kokoro-onnx==0.6.1
 sounddevice>=0.4.7
 numpy>=1.26
 pynput>=1.7.6
+pysdl2-dll==2.32.10; sys_platform == "win32"
 mwparserfromhell>=0.6.6
 rapidfuzz>=3.6
 ddgs>=9.0

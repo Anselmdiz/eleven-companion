@@ -4,7 +4,7 @@
 ; data_dir = "data", relative to the config file. Neither is ever removed by the uninstaller.
 
 #define AppName "Eleven Companion"
-#define AppVersion "1.2.0"
+#define AppVersion "1.3.0"
 #ifndef SourceDir
 #define SourceDir "..\build\pyi-dist\Eleven Companion"
 #endif
@@ -47,16 +47,38 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdi
 ; settings template: never overwrite the user's own config.toml on update
 Source: "..\app\config.toml"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
 
+[InstallDelete]
+Type: files; Name: "{autoprograms}\Eleven Companion.lnk"; Check: IsPreviousShortcut('{autoprograms}\Eleven Companion.lnk')
+Type: files; Name: "{autoprograms}\Eleven Companion (admin).lnk"; Check: IsPreviousShortcut('{autoprograms}\Eleven Companion (admin).lnk')
+Type: files; Name: "{autodesktop}\Eleven Companion.lnk"; Check: IsPreviousShortcut('{autodesktop}\Eleven Companion.lnk')
+Type: files; Name: "{autodesktop}\Eleven Companion (admin).lnk"; Check: IsPreviousShortcut('{autodesktop}\Eleven Companion (admin).lnk')
+
 [Icons]
-Name: "{autoprograms}\Eleven Companion"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"
-Name: "{autoprograms}\Eleven Companion (admin)"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"
-Name: "{autodesktop}\Eleven Companion"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"
-Name: "{autodesktop}\Eleven Companion (admin)"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"
+Name: "{autoprograms}\11 Companion"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"; IconFilename: "{app}\Eleven Companion.exe"; AppUserModelID: "ElevenCompanion.Desktop"
+Name: "{autoprograms}\11 Companion (admin)"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"; IconFilename: "{app}\Eleven Companion.exe"; AppUserModelID: "ElevenCompanion.Desktop"
+Name: "{autodesktop}\11 Companion"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"; IconFilename: "{app}\Eleven Companion.exe"; AppUserModelID: "ElevenCompanion.Desktop"
+Name: "{autodesktop}\11 Companion (admin)"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"; IconFilename: "{app}\Eleven Companion.exe"; AppUserModelID: "ElevenCompanion.Desktop"
 
 [Run]
 Filename: "{app}\Eleven Companion.exe"; Description: "Launch Eleven Companion"; Flags: nowait postinstall skipifsilent
 
 [Code]
+// Only retire shortcuts that still point to this installation.
+function IsPreviousShortcut(const Name: String): Boolean;
+var
+  Shell, Link: Variant;
+begin
+  Result := False;
+  if not FileExists(ExpandConstant(Name)) then Exit;
+  try
+    Shell := CreateOleObject('WScript.Shell');
+    Link := Shell.CreateShortcut(ExpandConstant(Name));
+    Result := CompareText(Link.TargetPath, ExpandConstant('{app}\Eleven Companion.exe')) = 0;
+  except
+    Log('Could not inspect previous shortcut. Keeping it.');
+  end;
+end;
+
 // Set the "Run as administrator" flag (SLDF_RUNAS_USER, bit 0x20 of byte 0x15) on a .lnk.
 // The admin shortcut is needed when FFXI runs as administrator: otherwise the hotkey is not seen.
 procedure MarkShortcutRunAsAdmin(const Path: String);
@@ -107,8 +129,8 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
-    MarkShortcutRunAsAdmin(ExpandConstant('{autoprograms}\Eleven Companion (admin).lnk'));
-    MarkShortcutRunAsAdmin(ExpandConstant('{autodesktop}\Eleven Companion (admin).lnk'));
+    MarkShortcutRunAsAdmin(ExpandConstant('{autoprograms}\11 Companion (admin).lnk'));
+    MarkShortcutRunAsAdmin(ExpandConstant('{autodesktop}\11 Companion (admin).lnk'));
     InstallOllama;
   end;
 end;

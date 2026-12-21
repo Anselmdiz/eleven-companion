@@ -33,8 +33,14 @@ def test_setup_iss():
     iss = (PKG / "setup.iss").read_text(encoding="utf-8")
     assert r"{localappdata}\Eleven Companion" in iss
     assert "PrivilegesRequired=lowest" in iss
-    assert 'Name: "{autodesktop}\\Eleven Companion"' in iss and 'Name: "{autodesktop}\\Eleven Companion (admin)"' in iss
-    assert 'Name: "{autoprograms}\\Eleven Companion"' in iss and 'Name: "{autoprograms}\\Eleven Companion (admin)"' in iss
+    for location in ("{autodesktop}", "{autoprograms}"):
+        for suffix in ("", " (admin)"):
+            shortcut = f"{location}\\11 Companion{suffix}"
+            entry = next(line for line in iss.splitlines() if line.startswith(f'Name: "{shortcut}"'))
+            assert r'Filename: "{app}\Eleven Companion.exe"' in entry
+            assert r'IconFilename: "{app}\Eleven Companion.exe"' in entry
+            assert f'{location}\\Eleven Companion{suffix}.lnk' in iss
+        assert f"MarkShortcutRunAsAdmin(ExpandConstant('{location}\\11 Companion (admin).lnk'))" in iss
     assert "/VERYSILENT /SUPPRESSMSGBOXES" in iss and "6.3" in iss
     assert "OllamaSetup.exe" in iss and "https://ollama.com/download/OllamaSetup.exe" in iss
     assert "ollama" in iss.lower() and "OllamaInstalled" in iss

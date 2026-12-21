@@ -73,6 +73,10 @@ Ask “How much is a stack of Moat Carp?” Check whether the quoted figure is f
 
 ## Discord and sound
 
+On Windows, open **Settings** and find **Controller push-to-talk** under **Hotkey & microphone**. Choose **Add shortcut**, release all buttons, then hold a button or a combination on one controller and release it. Repeat to add other shortcuts. For example, hold LB + RB (L1 + R1) to speak. Release either button to send. If another shortcut or the keyboard key is still held, recording continues until you release it too.
+
+Shortcuts apply to all connected controllers with the corresponding buttons. Xbox and PlayStation labels are shown together. Other controllers may show numbered buttons. Your game still receives each press, so choose an unused shortcut. A controller shortcut does not automatically mute Discord.
+
 Use the same key for **Push to Mute** in Discord and push-to-talk in Eleven Companion. This keeps your question out of the call. If other voices lower the volume, check Discord attenuation and Windows Sound > Communications.
 
 For Bluetooth, select **Use communications device (Bluetooth)** under **Audio output**. If the microphone cuts off the first word, wait briefly after pressing the key or try a wired microphone. The optional mic pre-roll setting in the configuration keeps the microphone open between presses.
@@ -107,7 +111,7 @@ The **Knowledge graph** links items, enemies, zones, recipes and quests. It buil
 
 ## Troubleshooting
 
-- If no audio is recorded, check Windows microphone permission, the input device and the push-to-talk key. When the game runs elevated, use the matching Eleven Companion admin shortcut.
+- If no audio is recorded, check Windows microphone permission, the input device and the push-to-talk key. When the game runs elevated, use the 11 Companion (admin) shortcut.
 - If Eleven Companion is silent, check the selected output and voice volume. Typed questions are silent unless reading aloud is enabled.
 - If Ollama is offline, start Ollama and confirm the selected model is installed. Profile lookups and many indexed answers work independently.
 - If the Atlas cannot load a map, try **Local maps & pins** or retry after the provider's delay.

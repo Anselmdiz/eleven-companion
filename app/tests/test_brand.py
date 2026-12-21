@@ -17,6 +17,19 @@ def test_tray_uses_the_logo():
     assert tray.icon_image(False, 64).tobytes() == brand.logo(64).tobytes()
 
 
+def test_blue_crystal_has_transparent_silhouette_and_small_windows_sizes():
+    from PIL import Image
+    from jarvis.ui.window import ICO
+    with Image.open(ICO) as icon:
+        assert {(s, s) for s in brand.SIZES} <= icon.ico.sizes()
+        for size in (16, 32, 256):
+            image = icon.ico.getimage((size, size)).convert("RGBA")
+            assert image.getpixel((1, 1))[3] < 16
+            opaque = [(r, g, b) for r, g, b, a in image.get_flattened_data() if a > 180]
+            assert len(opaque) > size * size // 5
+            assert sum(b > r + 35 for r, g, b in opaque) > len(opaque) // 2
+
+
 def test_brand_files_are_shipped_and_linked():
     for name in ("icon-32.png", "icon-180.png", "icon-256.png", "jarvis.ico"):
         assert (STATIC / "brand" / name).exists()
