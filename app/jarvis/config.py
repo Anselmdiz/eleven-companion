@@ -10,6 +10,7 @@ from pathlib import Path
 class Config:
     hotkey: str = "scroll_lock"
     llm_model: str = "qwen3:8b"
+    gaming_mode: bool = False
     embed_model: str = "nomic-embed-text"
     whisper_model: str = "auto"  # auto: large-v3-turbo on GPU, small on CPU
     whisper_device: str = "auto"  # "auto" | "cuda" | "vulkan" (AMD/Intel GPU) | "cpu"
@@ -58,6 +59,11 @@ def load_config(path: Path) -> Config:
         from jarvis.voices import valid_speaker
         if not valid_speaker(kwargs.get("voice_en", defaults.voice_en), kwargs["voice_speaker"]):
             kwargs["voice_speaker"] = 0
+    if kwargs.get("llm_model") == "auto":
+        from jarvis.performance import hardware
+        kwargs["llm_model"] = hardware().recommended
+    if kwargs.get("gaming_mode") and kwargs.get("ollama_keep_alive", -1) == -1:
+        kwargs["ollama_keep_alive"] = "2m"
     return Config(**kwargs)
 
 

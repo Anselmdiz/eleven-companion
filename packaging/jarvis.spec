@@ -5,10 +5,11 @@
 # Only the program is bundled. Nothing personal travels with it: the user's own settings,
 # keys and data are created at run time under %LOCALAPPDATA%\Eleven Companion.
 import os
-import sys
+import hashlib
+import zipfile
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_all, collect_dynamic_libs
+from PyInstaller.utils.hooks import collect_all
 
 HERE = Path(SPECPATH).resolve()          # packaging/
 ROOT = HERE.parent                       # project root
@@ -43,21 +44,17 @@ for pkg in ("ctranslate2", "faster_whisper", "piper_tts", "onnxruntime", "tokeni
     binaries += b
     hiddenimports += h
 
-# whisper.cpp (Vulkan, AMD / Intel GPUs): fetched into app/data by a dev run; the installed app
-# has no git to fetch it, so it ships when present
-_wv = APP / "data" / "whisper-vulkan"
-if _wv.is_dir():
-    datas.append((str(_wv), "whisper-vulkan"))
-
-
-# cuBLAS / cuDNN wheels (nvidia-*-cu12): ctranslate2 loads them by name, so their DLLs go to
-# the bundle root. On Windows a missing wheel must stop the build, not give a CPU-only exe.
-if sys.platform == "win32":
-    for pkg in ("nvidia.cublas", "nvidia.cudnn"):
-        libs = collect_dynamic_libs(pkg)
-        if not libs:
-            raise SystemExit(f"{pkg}: no DLL found. pip install -r app/requirements.txt first.")
-        binaries += [(src, ".") for src, _dest in libs]
+# The pinned Windows x64 server includes its license. Keep Vulkan available offline.
+archive = HERE / "ElevenWhisperVulkan-1.9.6.zip"
+if hashlib.sha256(archive.read_bytes()).hexdigest() != "6467350747d23e83b761f1ced0c71ed57907028ec2fd884dd3014a6f80a8d646":
+    raise SystemExit("Unexpected Vulkan runtime archive")
+runtime = ROOT / "build" / "vulkan-runtime"
+with zipfile.ZipFile(archive) as z:
+    if "whisper-vulkan/whisper-server.exe" not in z.namelist():
+        raise SystemExit("Missing Vulkan speech server")
+    for member in z.namelist():
+        if not member.endswith("/"):
+            datas.append((z.extract(member, runtime), "whisper-vulkan"))
 
 CONSOLE = os.environ.get("JARVIS_DEBUG") == "1"   # set by `build.bat debug`
 
@@ -67,9 +64,12 @@ a = Analysis(
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
-    excludes=["tkinter", "pytest"],
+    excludes=["tkinter", "pytest", "nvidia"],
     noarchive=False,
 )
+# CTranslate2 hooks may still collect optional DLLs from the build machine.
+a.binaries = [entry for entry in a.binaries
+              if not Path(entry[0]).name.lower().startswith(("cudnn", "cublas", "nvblas", "nvrtc"))]
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz,

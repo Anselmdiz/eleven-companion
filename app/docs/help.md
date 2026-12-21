@@ -89,7 +89,11 @@ Use **Reply length** to choose how much of a generated answer Eleven Companion r
 
 ## AI model
 
-Ollama runs the selected chat model locally. Open **Settings** to see available models. The **Normal (8B)** and **Detailed (14B)** shortcuts select preset models. Use **Add a model** to enter another Ollama model name and choose **Download**. A large model may compete with the game for video memory.
+Ollama runs the selected chat model locally. On a new installation, **Recommended** selects Qwen 3.5 based on RAM and dedicated video memory. Choose **Qwen 3.5 (9B)** to use the high-end model explicitly. Model shortcuts download missing models before switching. Existing choices are kept on updates. The **Normal (8B)** and **Detailed (14B)** shortcuts remain available. Use **Add a model** to enter another Ollama model name and choose **Download**. A large model may compete with the game for video memory.
+
+**Gaming mode** limits CPU threads, uses a lighter automatic speech model and releases idle Ollama models after two minutes with the default configuration. Restart the app after changing this setting. Explicit speech model selections take priority.
+
+Automatic speech recognition uses NVIDIA CUDA when available, or the included Vulkan engine on supported AMD and Intel systems. NVIDIA libraries download once if missing. The CPU is the fallback. The app times a bundled recording on first use and disables automatic live transcription for slower engines. No microphone is needed for this check.
 
 For questions that need several lookups, enable **AI understanding for natural questions and tool use** and choose a model with tool support such as qwen3:8b. Eleven Companion can check your character, the knowledge graph and the wiki.
 

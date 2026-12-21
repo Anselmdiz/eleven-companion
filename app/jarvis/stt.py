@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+from functools import partial
 from dataclasses import dataclass
 from typing import Callable
 
@@ -36,9 +37,10 @@ def resolve_model(model: str, device: str) -> str:
     return model
 
 
-def _default_factory(model: str, device: str, compute_type: str, download_root: str | None):
+def _default_factory(model: str, device: str, compute_type: str, download_root: str | None, cpu_threads: int = 0):
     from faster_whisper import WhisperModel
-    return WhisperModel(model, device=device, compute_type=compute_type, download_root=download_root)
+    return WhisperModel(model, device=device, compute_type=compute_type, download_root=download_root,
+                        cpu_threads=cpu_threads)
 
 
 MAX_PROMPT_TOKENS = 200
@@ -74,7 +76,7 @@ def _approx_tokens(text: str) -> int:
 class Transcriber:
     def __init__(self, model: str = "small", device: str = "auto", initial_prompt: str = "",
                  download_root: str | None = None, model_factory: Callable | None = None,
-                 context: Callable[[], str] | None = None):
+                 context: Callable[[], str] | None = None, cpu_threads: int = 0):
         self._raw_prompt = initial_prompt or ""
         self.initial_prompt: str | None = None
         self.device, self.compute_type = resolve_device(device)
@@ -82,7 +84,8 @@ class Transcriber:
         self.context = context  # words of the moment (character, last thing named), put first
         self._count: Callable[[str], int] = _approx_tokens
         self.download_root = download_root
-        self._factory = model_factory or _default_factory
+        self.cpu_threads = cpu_threads
+        self._factory = model_factory or partial(_default_factory, cpu_threads=cpu_threads)
         self._model = None
         self._lock = threading.Lock()
 

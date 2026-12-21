@@ -1,10 +1,12 @@
 # Eleven Companion HorizonXI settings. Relative paths are relative to this file.
 hotkey = "scroll_lock"
-llm_model = "qwen3:8b"
+# Auto selects Qwen 3.5 by dedicated GPU memory and system RAM.
+llm_model = "auto"
+gaming_mode = false
 embed_model = "nomic-embed-text"
-whisper_model = "small"
+whisper_model = "auto"
 whisper_device = "auto"
-voice_en = "en_GB-alan-medium"
+voice_en = "en_US-ryan-medium"
 # false: the microphone opens only while the key is held. true: always open, keeps 0.5 s before the press.
 mic_preroll = false
 ollama_url = "http://localhost:11434"

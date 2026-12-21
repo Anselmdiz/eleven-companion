@@ -5,8 +5,7 @@ Frozen (PyInstaller one-folder, see packaging/jarvis.spec):
 - config.toml is the one next to Eleven Companion.exe (installed to %LOCALAPPDATA%\\Eleven Companion), not the
   template copy in _internal; data_dir is relative to it (load_config does that);
 - logs go to %LOCALAPPDATA%\\Eleven Companion\\logs;
-- the CUDA DLLs (cuBLAS / cuDNN) sit in the bundle root (sys._MEIPASS): added to the DLL
-  search path before ctranslate2 is imported.
+- bootstrap the native search path. Optional CUDA libraries are loaded by accelerator.py.
 """
 from __future__ import annotations
 

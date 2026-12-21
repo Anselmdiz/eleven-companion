@@ -1,8 +1,8 @@
 """Speech recognition with whisper.cpp on Vulkan: the GPU path for cards without CUDA (AMD,
 Intel). faster-whisper only runs on NVIDIA GPUs, so without one it falls back to the CPU.
 
-whisper.cpp publishes no Vulkan build for Windows: the repo's CI builds whisper-server.exe and
-publishes it to the git branch `whisper-vulkan-bin` (.github/workflows/whisper-vulkan.yml).
+The Windows installer includes a pinned whisper.cpp Vulkan server. A development checkout
+can also supply the server through the optional whisper-vulkan-bin branch.
 Eleven Companion copies it into data/whisper-vulkan/ with git (dev.bat runs from a git checkout), starts
 it on 127.0.0.1 with a quantized ggml model and sends each recording as a WAV file."""
 from __future__ import annotations

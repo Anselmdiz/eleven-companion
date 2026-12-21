@@ -365,6 +365,9 @@
       const d = await api("GET", "/companion");
       profileSheet(d, revision);
       const s = d.services || {};
+      $("speech-note").textContent = s.speech_backend
+        ? "Whisper " + s.speech_model + " · " + s.speech_backend.toUpperCase() +
+          (s.sample_ms == null ? "" : " · " + s.sample_ms + " ms on a 2.1 s sample") : "";
       for (const key of ["model", "voice", "wiki"]) {
         const node = $("service-" + key);
         node.classList.toggle("online", !!s[key]);
@@ -940,7 +943,14 @@
     $("paused-flag").classList.toggle("hidden", !p);
     $("btn-pause").textContent = p ? "Resume" : "Pause";
   }
+  let requestedModel = null;
   function onPull(ev) {
+    if (requestedModel && requestedModel.name === ev.name && (ev.done || ev.error)) {
+      const request = requestedModel;
+      requestedModel = null;
+      if (ev.done && request.previous === settings.llm_model)
+        save({llm_model: request.value}).then(loadModels).catch(() => {});
+    }
     const bar = $("pull-bar"), st = $("pull-state");
     bar.classList.remove("hidden");
     if (ev.error) { st.textContent = "Failed " + ev.error; bar.classList.add("hidden"); return; }
@@ -1186,6 +1196,12 @@
       const r = await api("GET", "/settings");
       settings = Object.assign(settings, r.settings); effective = r.effective || {};
       fillSettings();
+      if (r.hardware) {
+        const h = r.hardware;
+        $("hardware-note").textContent = [h.gpu, h.vram_mb ? (h.vram_mb / 1024).toFixed(1) + " GB dedicated" : "",
+          h.ram_gb ? h.ram_gb + " GB RAM" : "", h.threads + " CPU threads"].filter(Boolean).join(" · ");
+        $("recommended-model").textContent = "Recommended · " + h.recommended;
+      }
       loadVoices(r.voices, r.current_voice);
       caps = await api("GET", "/capabilities");
       applyCaps();
@@ -1218,9 +1234,24 @@
     save({ tts_length_scale: Math.min(2, Math.max(0.5, ls)) }).catch(() => {});
   });
   document.querySelectorAll("[data-shortcut]").forEach((b) => b.addEventListener("click", async () => {
-    const r = await api("GET", "/settings");
-    const name = r.model_shortcuts[b.dataset.shortcut];
-    await save({ llm_model: name }).catch(() => {}); loadModels();
+    if (requestedModel) return;
+    try {
+      const r = await api("GET", "/settings");
+      const name = r.model_shortcuts[b.dataset.shortcut];
+      const value = b.dataset.shortcut === "recommended" ? "auto" : name;
+      const available = await api("GET", "/models");
+      if (available.models.some(m => m.name === name)) {
+        await save({llm_model: value});
+        await loadModels();
+      } else {
+        if (requestedModel) return;
+        requestedModel = {name, value, previous: settings.llm_model};
+        await api("POST", "/models/pull", {name});
+      }
+    } catch (e) {
+      requestedModel = null;
+      showError("Could not select the model. " + e.message);
+    }
   }));
   $("btn-delete-model").addEventListener("click", async () => {
     const name = $("llm_model").value;

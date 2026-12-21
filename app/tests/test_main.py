@@ -305,6 +305,9 @@ def test_startup_order_window_first(tmp_path):
 
 
 def test_first_launch_flow_and_setup_events(tmp_path, monkeypatch):
+    from jarvis.performance import Hardware
+    monkeypatch.setattr("jarvis.performance.hardware", lambda: Hardware(16, 8, "", 0))
+    monkeypatch.setattr("jarvis.stt_cpp.wanted", lambda setting: False)
     monkeypatch.setattr("jarvis.stt.resolve_device", lambda device: ("cpu", "int8"))
     deps = make_deps(tmp_path, llm_ok=False, tags=[])
     pulls = []

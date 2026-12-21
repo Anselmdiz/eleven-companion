@@ -306,8 +306,14 @@
 
       <fieldset>
         <legend>AI model (Ollama)</legend>
+        <div id="hardware-note" class="muted small"></div>
+        <div id="speech-note" class="muted small"></div>
+        <label class="check"><input type="checkbox" data-key="gaming_mode"> Gaming mode</label>
+        <small>Limit CPU threads, use lighter automatic speech recognition and release idle models after two minutes. Restart to apply.</small>
         <label>Current model <select data-key="llm_model" id="llm_model"></select></label>
         <div class="row">
+          <button type="button" class="btn" data-shortcut="recommended" id="recommended-model">Recommended</button>
+          <button type="button" class="btn" data-shortcut="quality">Qwen 3.5 (9B)</button>
           <button type="button" class="btn" data-shortcut="normal">Normal (8B)</button>
           <button type="button" class="btn" data-shortcut="precise">Detailed (14B)</button>
           <button type="button" class="btn danger" id="btn-delete-model">Remove selected model…</button>
@@ -318,7 +324,7 @@
         <progress id="pull-bar" class="hidden" max="1" value="0"></progress>
         <div id="pull-state" class="muted small"></div>
         <label>Speech recognition model
-          <select data-key="whisper_model"><option value="auto">Automatic (optimized for your hardware)</option><option value="small">small (faster)</option><option value="medium">medium (more accurate, slower on CPU)</option><option value="large-v3-turbo">large-v3-turbo (GPU recommended)</option></select></label>
+          <select data-key="whisper_model"><option value="auto">Automatic (optimized for your hardware)</option><option value="base">base (light CPU)</option><option value="small">small (faster)</option><option value="medium">medium (more accurate, slower on CPU)</option><option value="large-v3-turbo">large-v3-turbo (GPU recommended)</option></select></label>
         <label>Speech recognition (Whisper)
           <select data-key="whisper_device"><option value="auto">Automatic</option><option value="cuda">NVIDIA GPU</option><option value="vulkan">AMD / Intel GPU (Vulkan)</option><option value="cpu">CPU</option></select>
           <small>Takes effect after restarting Eleven Companion.</small></label>
@@ -326,7 +332,7 @@
           <textarea data-key="vocabulary" rows="3" placeholder="rondfort = Ronfaure&#10;moat car = Moat Carp"></textarea>
           <small>Eleven Companion corrects game names by sound. Add any remaining errors here.</small></label>
         <label>Live transcript while speaking
-          <select data-key="live_transcript"><option value="auto">Automatic (GPU only)</option><option value="on">Always (slower on CPU)</option><option value="off">Never</option></select></label>
+          <select data-key="live_transcript"><option value="auto">Automatic (fast GPUs)</option><option value="on">Always (slower on CPU)</option><option value="off">Never</option></select></label>
       </fieldset>
 
       <fieldset>

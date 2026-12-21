@@ -2,18 +2,18 @@
 
 ## Requirements
 
-Use Windows 10 or 11, a current NVIDIA driver for GPU acceleration and a network connection for the first downloads. Allow at least 8 GB of free space for the basic models, plus room for the app, wiki and any additional models. Building from source requires Python 3.12 and Inno Setup 6.3 or later.
+Use 64-bit Windows 10 22H2 or Windows 11, current graphics drivers and a network connection for setup. Allow about 20 GB free for the app, model downloads, temporary files and wiki. Additional models need more space. Building from source requires Python 3.12 and Inno Setup 6.3 or later.
 
 ## Install Ollama
 
-Install [Ollama for Windows](https://ollama.com) and start it. The Eleven Companion installer also checks for Ollama and can download it if missing. You can let Eleven Companion fetch the default models or download them first.
+Install [Ollama for Windows](https://ollama.com) and start it. The Eleven Companion installer also checks for Ollama and can download it if missing. Eleven Companion automatically downloads its recommended Qwen 3.5 model and nomic-embed-text. Manual downloads are optional. For a PC with at least 16 GB of RAM and a 12 GB class GPU, the corresponding commands are
 
 ```powershell
-ollama pull qwen3:8b
+ollama pull qwen3.5:9b
 ollama pull nomic-embed-text
 ```
 
-The first model answers questions. The second helps search the wiki. Keep your preferred local model selected in Settings when upgrading.
+The first model answers questions. The automatic preset uses qwen3.5:4b on 6–10 GB class graphics cards with 16 GB or more of RAM, and qwen3.5:2b on smaller or unrecognized configurations. The second helps search the wiki. Keep your preferred local model selected in Settings when upgrading.
 
 ## Install or update
 
@@ -24,6 +24,12 @@ The first model answers questions. The second helps search the wiki. Keep your p
 5. Hold Scroll Lock and ask “Where can I fish Moat Carp?” Release the key to hear the answer.
 
 Older language settings are ignored. Updates keep existing data and do not require a fresh wiki download. To try code changes, launch [Eleven Companion DEV](../../README.md#run-on-windows) after fully quitting the installed version.
+
+## Hardware and updates
+
+Open **Settings → AI model (Ollama)** to check the recommendation and the active speech engine. Users upgrading from 1.0 keep their existing model and can select **Recommended** to switch. If game performance drops, try **Gaming mode** and restart the app. A manually selected speech model takes priority over automatic tuning.
+
+The installer includes the Vulkan speech runtime. On NVIDIA cards the app retrieves missing CUDA libraries from the official Windows wheels on PyPI and verifies their SHA-256 digests. If setup fails, speech recognition falls back to CPU. Check your connection, update your graphics driver and restart to retry.
 
 ## Troubleshooting
 

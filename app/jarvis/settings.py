@@ -56,8 +56,9 @@ SCHEMA: dict[str, Field] = {
     "tts_volume": Field(float, 1.0, min=0.0, max=2.0),
     "tts_length_scale": Field(float, 1.0, min=0.5, max=2.0),
     "language": Field(str, "en", choices=("en",)),
+    "gaming_mode": Field(bool, False, restart=True),
     "llm_model": Field(str, "qwen3:8b", nonempty=True),
-    "whisper_model": Field(str, "auto", choices=("auto", "small", "medium", "large-v3-turbo"),
+    "whisper_model": Field(str, "auto", choices=("auto", "base", "small", "medium", "large-v3-turbo"),
                            restart=True),
     "whisper_device": Field(str, "auto", choices=("auto", "cuda", "vulkan", "cpu"), restart=True),
     # what you say shows while you speak: auto = only when Whisper runs on the GPU
@@ -157,6 +158,9 @@ def load_settings(path: Path) -> dict:
             out[k] = _check(k, v)
         except SettingsError:
             out[k] = f.default  # a bad hand edit falls back to the default
+    if out["llm_model"] == "auto":
+        from jarvis.performance import hardware
+        out["llm_model"] = hardware().recommended
     if not valid_speaker(out["voice_en"], out["voice_speaker"]):
         out["voice_speaker"] = 0
     for k in READ_ONLY:

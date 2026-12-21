@@ -23,7 +23,9 @@ def test_spec_collects_the_module_tts_imports():
     assert mods == {"piper_tts"}
     src = (PKG / "jarvis.spec").read_text(encoding="utf-8")
     assert '"piper_tts"' in src and '"piper",' not in src
-    assert 'nvidia.cublas' in src and 'nvidia.cudnn' in src and "nvidia.cuda_runtime" not in src
+    assert '"nvidia"' in src and "collect_dynamic_libs" not in src
+    assert "whisper-vulkan" in src and "whisper-server.exe" in src
+    assert (PKG / "ElevenWhisperVulkan-1.9.6.zip").is_file()
     assert "SystemExit" in src and "JARVIS_DEBUG" in src
 
 

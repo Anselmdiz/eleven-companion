@@ -35,9 +35,10 @@ class ToolsUnsupported(RuntimeError):
 
 class LLM:
     def __init__(self, url: str, model: str, transport: httpx.BaseTransport | None = None,
-                 read_timeout: float = 60.0, keep_alive: str | int = KEEP_ALIVE):
+                 read_timeout: float = 60.0, keep_alive: str | int = KEEP_ALIVE, cpu_threads: int = 0):
         self.url = url.rstrip("/")
         self.model = model
+        self.cpu_threads = cpu_threads
         self.keep_alive = keep_alive  # main: config value (-1 = stay loaded) unless paused
         self._transport = transport
         self._timeout = httpx.Timeout(connect=2.0, read=read_timeout, write=10.0, pool=2.0)
@@ -48,6 +49,8 @@ class LLM:
     def _payload(self, messages: list[dict]) -> dict:
         p = {"model": self.model, "messages": messages, "stream": True,
              "keep_alive": self.keep_alive, "options": dict(OPTIONS)}
+        if self.cpu_threads:
+            p["options"]["num_thread"] = self.cpu_threads
         # Bound voice latency on supported thinking models.
         if "qwen3" in self.model.lower() or self.model.lower().split(":")[0] == "gemma4":
             p["think"] = False

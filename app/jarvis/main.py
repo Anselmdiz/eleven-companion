@@ -37,7 +37,7 @@ from typing import Any, Callable
 
 import numpy as np
 
-from jarvis import bootstrap
+from jarvis import bootstrap, performance
 from jarvis.answer import Detail, Done, MapMarks, Say
 from jarvis.config import Config, load_config
 from jarvis.logs import configure, get_logger
@@ -109,7 +109,8 @@ def partial_every(setting: str, transcriber) -> float | None:
     """How often the live transcript refreshes, None for none. auto: GPU only (on the CPU a
     partial decode still running delays the final transcript)."""
     gpu = getattr(transcriber, "device", "cpu") in ("cuda", "vulkan")
-    if setting == "off" or (setting == "auto" and not gpu):
+    slow = (getattr(transcriber, "sample_ms", None) or 0) > 500
+    if setting == "off" or (setting == "auto" and (not gpu or slow)):
         return None
     return PARTIAL_EVERY_GPU_S if gpu else PARTIAL_EVERY_CPU_S
 
@@ -221,21 +222,29 @@ class UiAnswerer:
 # ---- injectable heavy parts ---------------------------------------------------------------
 def _default_llm(cfg: Config):
     from jarvis.llm import LLM
-    return LLM(cfg.ollama_url, cfg.llm_model, keep_alive=cfg.ollama_keep_alive)
+    return LLM(cfg.ollama_url, cfg.llm_model, keep_alive=cfg.ollama_keep_alive,
+               cpu_threads=performance.hardware().game_threads if cfg.gaming_mode else 0)
 
 
 def _default_transcriber(cfg: Config, device: str, prompt: str):
     """faster-whisper (NVIDIA GPU or CPU), or whisper.cpp on Vulkan for a GPU without CUDA
     (AMD / Intel) when its server is there or can be fetched. "cpu" never tries Vulkan."""
     from jarvis import stt_cpp
-    from jarvis.stt import Transcriber
+    from jarvis.stt import Transcriber, resolve_device
+    hw = performance.hardware()
+    threads = min(3, hw.game_threads) if cfg.gaming_mode else min(4, hw.threads)
+
+    def model(gpu):
+        return hw.speech_model(gpu, cfg.gaming_mode) if cfg.whisper_model == "auto" else cfg.whisper_model
+
     if stt_cpp.wanted(device):
         server = stt_cpp.ensure_server(cfg.data_dir)
         if server is not None:
-            return stt_cpp.WhisperCppTranscriber(cfg.whisper_model, server,
-                                                 cfg.data_dir / "whisper-models", initial_prompt=prompt)
+            return stt_cpp.WhisperCppTranscriber(model(True), server, threads=threads,
+                                                 models_dir=cfg.data_dir / "whisper-models", initial_prompt=prompt)
         log.info("whisper.cpp (Vulkan) unavailable: faster-whisper")
-    return Transcriber(cfg.whisper_model, "cpu" if device == "vulkan" else device, initial_prompt=prompt)
+    backend = resolve_device("cpu" if device == "vulkan" else device)[0]
+    return Transcriber(model(backend == "cuda"), backend, initial_prompt=prompt, cpu_threads=threads)
 
 
 def _default_speaker(cfg: Config, settings: dict, output_device):
@@ -761,8 +770,23 @@ class JarvisApp:
         return store.read_version(self.graph_db) != store.FORMAT_VERSION
 
     def _load_whisper(self, cfg: Config) -> None:
-        from jarvis.stt import resolve_device, resolve_model
-        model = resolve_model(cfg.whisper_model, resolve_device(cfg.whisper_device)[0])
+        from jarvis import stt_cpp
+        from jarvis.stt import resolve_device
+        device = resolve_device(cfg.whisper_device)[0]
+        if device == "cuda" and bootstrap.is_frozen():
+            from jarvis.accelerator import prepare_cuda
+            from dataclasses import replace
+            try:
+                prepare_cuda(cfg.data_dir, lambda msg: self.setup_event(
+                    "whisper", "running", name=cfg.whisper_model, text=msg))
+            except Exception:
+                log.warning("NVIDIA libraries unavailable, using CPU speech", exc_info=True)
+                cfg = replace(cfg, whisper_device="cpu")
+                device = "cpu"
+        gpu = device == "cuda" or stt_cpp.wanted(cfg.whisper_device)
+        model = cfg.whisper_model
+        if model == "auto":
+            model = performance.hardware().speech_model(gpu, cfg.gaming_mode)
         size = WHISPER_SIZES.get(model, "")
         label = model + (f" (~{size})" if size else "")
         self.setup_event("whisper", "running", name=cfg.whisper_model,
@@ -812,6 +836,11 @@ class JarvisApp:
         try:
             t.load()
             d.cuda_check(t)
+            # Exercise real decoding before declaring the GPU ready. A silence-only check
+            # can exit early in the voice activity detector without using GPU libraries.
+            if d.transcriber is _default_transcriber:
+                t.sample_ms = performance.calibrate(t, cfg.data_dir)
+                log.info("speech calibration: %s %s %s ms", t.model_name, t.device, t.sample_ms)
             return t
         except Exception as e:  # noqa: BLE001
             if getattr(t, "device", "cpu") not in ("cuda", "vulkan"):
@@ -952,6 +981,9 @@ class JarvisApp:
     def _service_status(self) -> dict:
         return {
             "model": self.llm.model if self.llm and self.llm.ping() else None,
+            "speech_backend": getattr(self.transcriber, "device", None),
+            "speech_model": getattr(self.transcriber, "model_name", None),
+            "sample_ms": getattr(self.transcriber, "sample_ms", None),
             "wiki": self.index is not None and not self.wiki_pending(),
             "voice": bool(self.ready and self.transcriber and
                           not isinstance(self.transcriber, FailedTranscriber)),

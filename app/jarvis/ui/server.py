@@ -935,10 +935,14 @@ def create_app(hooks: UiHooks, publish_bus: PublishBus, config_path: Path | None
 
     @app.get("/settings")
     def get_settings():
+        from jarvis.performance import hardware
+        hw = hardware()
         s = settings()
         return {"settings": s, "effective": effective_devices(s), "schema": describe_schema(),
                 "voices": voices.catalog(voice_dir), "current_voice": voices.ENGLISH[s["voice_en"]],
-                "model_shortcuts": MODEL_SHORTCUTS}
+                "hardware": {"gpu": hw.gpu, "vram_mb": hw.vram_mb, "ram_gb": hw.ram_gb,
+                             "threads": hw.threads, "recommended": hw.recommended},
+                "model_shortcuts": {**MODEL_SHORTCUTS, "recommended": hw.recommended, "quality": "qwen3.5:9b"}}
 
     def effective_devices(s: dict) -> dict:
         """'' output = 'communications' as soon as a Bluetooth endpoint exists."""
@@ -1034,7 +1038,8 @@ def create_app(hooks: UiHooks, publish_bus: PublishBus, config_path: Path | None
         apply({"always_on_top"}, hooks.set_on_top, s["always_on_top"])
         autostart = hooks.set_autostart or _default_autostart
         apply({"start_with_windows"}, autostart, s["start_with_windows"])
-        rest = changed - set(applied) - set(pending) - {"whisper_device"}
+        pending.extend(sorted(changed & {"gaming_mode", "whisper_device", "whisper_model"}))
+        rest = changed - set(applied) - set(pending)
         if hooks.on_settings_changed is not None:
             try:
                 hooks.on_settings_changed(dict(clean))

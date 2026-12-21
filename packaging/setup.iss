@@ -4,7 +4,7 @@
 ; data_dir = "data", relative to the config file. Neither is ever removed by the uninstaller.
 
 #define AppName "Eleven Companion"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #ifndef SourceDir
 #define SourceDir "..\build\pyi-dist\Eleven Companion"
 #endif

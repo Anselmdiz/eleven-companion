@@ -11,11 +11,27 @@ A voice and text assistant for HorizonXI on Windows. Ask about gear, routes, fis
 ## First launch
 
 1. Run **ElevenCompanionSetup.exe** on Windows 10 or 11 (64-bit). The installer checks for Ollama and downloads it if needed. No Python or Git setup is required.
-2. Launch **Eleven Companion**. Keep the app open and connected while it downloads the default models and voice and builds the wiki index. Allow at least 8 GB for the models, plus space for the application, Ollama and wiki. The first launch takes longer than later ones.
+2. Launch **Eleven Companion**. Keep the app open and connected while it downloads models, the voice and any needed NVIDIA libraries, then builds the wiki index. Allow about 20 GB of free space for setup, downloads and the wiki. The first launch takes longer than later ones.
 3. In **Settings**, choose your microphone and add your public HorizonXI character name if you want personalized answers.
 4. Hold **Scroll Lock**, ask “Where can I fish Moat Carp?” and release. You can also type a question in **Companion**.
 
 The Windows installer is unsigned. Check the SHA-256 file on the release page before running it. For installation details, updates or troubleshooting, see [Install on Windows](app/docs/INSTALL.md).
+
+## Performance settings
+
+New installations select a local Qwen 3.5 model using total system RAM and dedicated GPU memory. The selection is a starting point. Memory available during gameplay and driver support vary.
+
+| Detected hardware | Recommended model |
+| --- | --- |
+| At least 16 GB RAM and a 12 GB class GPU | Qwen 3.5 9B |
+| At least 16 GB RAM and a 6–10 GB class GPU | Qwen 3.5 4B |
+| Smaller or unknown configuration | Qwen 3.5 2B |
+
+Updates keep your existing choices. Open **Settings → AI model (Ollama)** to see the detected hardware and use **Recommended** to opt into automatic model selection. Choose **Qwen 3.5 (9B)** to request it directly. The app downloads a missing model before switching.
+
+**Gaming mode** caps CPU threads and uses lighter automatic speech recognition. With default settings it lets Ollama unload idle models after two minutes. Restart Eleven Companion after changing this setting.
+
+Speech recognition uses CUDA on supported NVIDIA systems, the included Vulkan engine on supported AMD and Intel systems, or the CPU. Initial NVIDIA setup downloads about 1.25 GB of runtime libraries from PyPI if needed. A bundled sample measures speech recognition speed locally. Automatic live transcription stays off on CPU or when the sample takes over 500 ms. The [Ollama hardware guide](https://docs.ollama.com/gpu) covers GPU support for the chat model separately.
 
 ## What you can ask
 
@@ -27,6 +43,8 @@ The Windows installer is unsigned. Check the SHA-256 file on the release page be
 ## Privacy
 
 Speech recognition, voice synthesis and the language model run locally. The app uses the internet for downloads, wiki updates, searches, public character data and optional prices. The app never asks for your game password or reads the game client. Keep your optional PSXI token private. Review diagnostics before sharing them.
+
+The Windows speech runtime includes [whisper.cpp v1.9.6](https://github.com/ggml-org/whisper.cpp/tree/v1.9.6), built for x64 with Vulkan support. Its license is included in the runtime archive.
 
 This is an unofficial fan project. The [White Mage equipment guide](https://classicffxi.fandom.com/wiki/White_Mage:_Guide_to_Weapons_and_Armor) informs the bundled gear shortlist. Game data comes primarily from the [HorizonXI wiki](https://horizonffxi.wiki/).
 
