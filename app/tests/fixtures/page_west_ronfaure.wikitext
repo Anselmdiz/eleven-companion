@@ -1,0 +1,236 @@
+{{Zone Infobox
+| ToC = 
+*[[#Involved in Quests/Missions|Quests/Missions]]
+*[[#weather|Weather]]
+*[[#fishing|Fishing]]<!--
+--><li class="casket">• [[#Treasure Casket|Treasure Casket]]</li>
+*[[#digging|Chocobo Digging]]
+*[[#NPCs Found Here|NPCs]]
+*[[#Notorious Monsters Found Here|Notorious Monsters]]
+*[[#Regular Monsters Found Here|Regular Monsters]]
+*[[#Event Monsters Found Here|Event Monsters]]
+
+| Description = This wooded area lies to the west of [[San d'Oria]]'s gates. Many years ago, the [[:Category:Orcs|Orc]] forces captured the area surrounding Mount Ghelsba, then proceeded to relentlessly dispatch troops into the surrounding region from their newly constructed fort. Not a day goes by without the Royal Knights exchanging blows with the [[beastmen]] hordes.
+[[File:Ronfaure-west-pic.jpg|300px|center]]
+
+| Connections =  
+*[[Southern San d'Oria]]: {{Position|West Ronfaure|I-6}}
+*[[Northern San d'Oria]]: {{Position|West Ronfaure|I-5}}
+*[[East Ronfaure]]: {{Position|West Ronfaure|J-7}}, {{Position|West Ronfaure|J-9}}
+*[[Ghelsba Outpost]]: {{Position|West Ronfaure|E-4}}
+*[[Bostaunieux Oubliette]]: {{Position|West Ronfaure|E-7}} ''(Exit only)''
+*[[La Theine Plateau]] {{Position|West Ronfaure|F-12}}
+<!--
+<br>[[Survival Guide]]: {{Position|West Ronfaure|G-9}}
+<br>
+<br>[[Proto-Waypoint]]s will teleport to [[Geomagnetic Fount]] at {{Position|West Ronfaure|E-8}} (You will be on the ledge and can zone into [[Bostauniex Oubliette]].)
+-->
+| Stats = {{Chocobo}} <!--{{Fellow}}--> {{Tractor}}
+| Region  = Ronfaure
+| Type = Outdoor
+| Map Acquisition = [[Map of the San d'Oria Area|Purchase]]
+| Maps =
+{{Zone Tooltip Map|Map 1}}
+| Restrictions = None
+| Requirements = None
+| Expansion = Final Fantasy XI
+| Weather = None
+| BGM = "Ronfaure"
+| Monstrosity = {{Large}}
+}}
+== Involved in [[:Category:Quests|Quests]]/[[:Category:Missions|Missions]] ==
+{{TableQuestHeader}}
+
+{{TableQuestLine |Name= A Sentry's Peril| Type= General| Starter= [[Glenne]]| Zone= [[Southern San d'Oria]]| Coordinates= F-8}}
+
+{{TableQuestLine |Name= Advanced Teamwork| Type= General| Starter= [[Vilatroire]]| Zone= [[West Ronfaure]]| Coordinates= H-5}}
+
+{{TableQuestLine |Name= An Explorer's Footsteps| Type= Map| Starter= [[Abelard]]| Zone= [[Selbina]]| Coordinates= G-9}}
+<!--
+{{TableQuestLine |Name= Beam Me Up... No, Not There!| Type=General| Starter= [[Anastase]]| Zone= [[Ru'Lude Gardens]]| Coordinates=G-9}}
+-->
+{{TableQuestLine |Name= Chasing Quotas| Type= [[Dragoon|DRG]] [[:Category:Artifact Armor|AF]] 2| Starter= [[Ceraulian]]| Zone= [[Port San d'Oria]]| Coordinates= I-10}}
+
+{{TableQuestLine |Name= Intermediate Teamwork| Type= Spell| Starter= [[Vilatroire]]| Zone= [[West Ronfaure]]| Coordinates= H-5}}
+
+{{TableQuestLine |Name= Introduction To Teamwork| Type= General| Starter= [[Vilatroire]]| Zone= [[West Ronfaure]]| Coordinates= H-5}}
+
+{{TableQuestLine |Name= Lufet's Lake Salt| Type= General| Starter= [[Nogelle]]| Zone= [[Port San d'Oria]]| Coordinates= G-7}}
+<!--
+{{TableQuestLine |Name= Middle Lands Investigation| Type=General| Starter= [[Anastase]]| Zone= [[Ru'Lude Gardens]]| Coordinates=G-9}}
+-->
+{{TableQuestLine |Name= The Dismayed Customer| Type= General| Starter= [[Gulemont]]| Zone= [[Port San d'Oria]]| Coordinates= G-7}}
+
+{{TableQuestLine |Name= The Pickpocket| Type= General| Starter= [[Miene]]| Zone= [[Port San d'Oria]]| Coordinates= I-9}}
+
+{{TableQuestLine |Name= The Trader in the Forest| Type= General| Starter= [[Abeaule]]| Zone= [[Northern San d'Oria]]| Coordinates= F-8}}
+
+{{TableQuestLine |Name= West Ronfaure/Garrison| Type= [[Garrison]]| Starter= ---| Zone= ---| Coordinates= }}
+
+{{TableMissionHeader}}
+
+{{TableMissionLine |Name = Smash the Orcish Scouts|Mission 1-1: Smash the Orcish Scouts| Nation= [[San d'Oria Missions|San d'Oria]]| Starter=  [[San d'Orian Gate Guard]]| Zone= [[San d'Oria]]| Coordinates= }} 
+
+{{TableMissionLine |Name = Prestige of the Papsque|Mission 7-1: Prestige of the Papsque| Nation= [[San d'Oria Missions|San d'Oria]]| Starter=  [[San d'Orian Gate Guard]]| Zone= [[San d'Oria]]| Coordinates= }} 
+
+{{TableQuestFooter}}
+
+==Other Information==
+<div class="flex-container">
+<div class="flex-container-item-2-large">
+{{Zone Section Header|fishing}}
+{{:{{PAGENAME}}/Fishing}}
+</div>
+<div class="flex-container-item-2-large">
+{{Zone Section Header|weather}}
+{{Zone/Weather|West Ronfaure}}
+</div>
+<div class="flex-container-item-2-large treasurecasket">
+{{Zone Section Header|Treasure Casket}}
+{{:{{PAGENAME}}/Treasure Casket}}
+</div>
+<div class="flex-container-item-2-large">
+{{Zone Section Header|digging}}
+{{:{{PAGENAME}}/Chocobo Digging}}
+</div>
+<div class="flex-container-item-2-large fov">
+{{Zone Section Header|Field Manual}}
+{{:{{PAGENAME}}/Field Manual}}
+</div></div>
+
+==[[:Category:NPCs|NPCs]] Found Here==
+<div class="flex-container">
+<div class="flex-container-item-2-large">
+{{TableNPCHeader}}
+
+{{TableNPCLine | Name= [[Aaveleon]]| Coordinates= G-6| Type= }}
+
+{{TableNPCLine | Name= [[Adalefont]]| Coordinates= I-5| Type= }}
+
+{{TableNPCLine | Name= [[Ballie, R.K.]]| Coordinates= F-12| Type= [[Conquest Overseer]]: San d'Oria: Outland Guard}}
+
+{{TableNPCLine | Name= [[Cerite]]| Coordinates= H-5| Type= }}
+
+{{TableNPCLine | Name= [[Chatarre]]| Coordinates= H-5| Type= }}
+
+{{TableNPCLine | Name= [[Colmaie]]| Coordinates= I-6| Type= }}
+
+{{TableNPCLine | Name= [[Diadonour]]| Coordinates= H-5| Type= }}
+
+{{TableNPCLine | Name= [[Doladepaiton, R.K.]]| Coordinates= G-9| Type= [[Conquest Overseer]]: San d'Oria: Outpost Guard}}
+
+{{TableNPCLine | Name= [[Esca]]| Coordinates= F-6| Type= }}
+
+{{TableNPCLine | Name= [[Gachemage]]| Coordinates= I-5| Type= }}
+
+{{TableNPCLine | Name= [[Harvetour]]| Coordinates= G-9| Type= [[Outpost Merchant]]}}
+
+{{TableNPCLine | Name= [[Kyanta-Pakyanta, W.W.]]| Coordinates= G-9| Type= [[Conquest Overseer]]: Windurst: Outpost Guard}}
+
+{{TableNPCFooter}}
+</div>
+<div class="flex-container-item-2-large">
+{{TableNPCHeader}}
+
+{{TableNPCLine | Name= [[Laette]]| Coordinates= H-5| Type= }}
+
+{{TableNPCLine | Name= [[Laillera]]| Coordinates= I-6| Type= }}
+
+{{TableNPCLine | Name= [[Molting Moth, I.M.]]| Coordinates= F-12| Type= [[Conquest Overseer]]: Bastok: Outland Guard}}
+
+{{TableNPCLine | Name= [[Palcomondau]]| Coordinates= E-4/H-5| Type= Patrol Scout}}
+
+{{TableNPCLine | Name= [[Phairet]]| Coordinates= I-11| Type= }}
+
+{{TableNPCLine | Name= [[Ramaufont]]| Coordinates= H-5| Type= }}
+
+{{TableNPCLine | Name= [[Saradorial]]| Coordinates= G-10| Type= [[:category:Special Events|Special Event]]<br>[[Goldfish Scooping]] Vendor}}
+
+{{TableNPCLine | Name= [[Tottoto, W.W.]]| Coordinates= F-12| Type= [[Conquest Overseer]]: Windurst: Outland Guard}}
+
+{{TableNPCLine | Name= [[Vilatroire]]| Coordinates= H-5| Type= }}
+
+{{TableNPCLine | Name= [[Yoshihiro, I.M.]]| Coordinates= G-9| Type= [[Conquest Overseer]]: Bastok: Outpost Guard}}
+
+{{TableNPCLine | Name= [[Zovriace]]| Coordinates= F-12/I-6| Type= Patrol Scout}}
+
+{{TableNPCFooter}}
+</div></div>
+
+==[[:Category:Notorious Monsters|Notorious Monsters]] Found Here==
+{{TableMobHeader-NM}}
+<!--
+{{TableMobLine-NM | Name= Amanita| Spawn= | Lvl= 9-10 | Drop= [[Tenax Strap]]| Steal= ???| Family= Funguars| NumSpawns= {{Tooltip-NMMap|map= Ronfaure-west-NM.png|NM= Amanita}} | Note=  }}
+-->
+{{TableMobLine-NM | Name= Jaggedy-Eared Jack| Spawn= | Lvl= 9-10 | Drop= [[Hare Meat]]<br>[[Rabbit Charm]]<br>[[Rabbit Hide]]| Steal= [[San d'Orian Carrot]]| Family= Rabbits| NumSpawns= {{Tooltip-NMMap|map= Ronfaure-west-NM.png|NM= Jaggedy-Eared Jack}} | Note= L, S, Sc }}
+
+{{TableMobLine-NM | Name= Fungus Beetle| Spawn= | Lvl= 10-15 | Drop= [[Clipeus]]<br>[[Insect Wing]]<br>[[Beetle Jaw]]| Steal= | Family= Beetles| NumSpawns=  {{Tooltip-NMMap|map= Ronfaure-west-NM.png|NM= Fungus Beetle}}  | Note= A, L, S }}
+
+{{TableMobFooter-NM}}
+
+==[[:Category:Bestiary|Regular Monsters]] Found Here==
+{{TableMobHeader-Regular}}
+
+{{TableMobLine-Regular | Name= Tunnel Worm| Spawn= | Lvl= 1-2 | Drop= [[Copper Ore]]<br>[[Flint Stone]]<br>[[Zinc Ore]] | Steal= [[Pebble]] | Family= Worms| NumSpawns= 13| Note= H}}
+
+{{TableMobLine-Regular | Name= Wild Rabbit| Spawn= | Lvl= 1-2 | Drop=  [[Hare Meat]]<br>[[Rabbit Hide]]| Steal= [[San d'Orian Carrot]] | Family= Rabbits| NumSpawns= 27| Note= S, Sc}}
+
+{{TableMobLine-Regular | Name= Carrion Worm| Spawn= | Lvl= 1-5 | Drop=  [[Copper Ore]]<br>[[Flint Stone]]<br>[[Silver Ore]]<br>[[Zinc Ore]]| Steal=  [[Pebble]]| Family= Worms| NumSpawns= 36| Note= H}}
+
+{{TableMobLine-Regular | Name= Ding Bats| Spawn= ''During 18:00 - 6:00''| Lvl= 1-5 | Drop=  [[Bat Wing]]| Steal=  | Family= Bat Trios| NumSpawns= 42| Note= H}}
+
+{{TableMobLine-Regular | Name= Forest Hare| Spawn= | Lvl= 1-5 | Drop=  [[Hare Meat]]<br>[[Rabbit Hide]]| Steal=  [[San d'Orian Carrot]]| Family= Rabbits| NumSpawns= 75| Note= S, Sc}}
+
+{{TableMobLine-Regular | Name= Forest Funguar| Spawn= | Lvl= 3-6 | Drop=  [[Sleepshroom]]<br>[[Woozyshroom]]| Steal=  [[Sleepshroom]]| Family= Funguars| NumSpawns= 15| Note= L, H}}
+
+{{TableMobLine-Regular | Name= Mouse Bat| Spawn= ''During 18:00 - 6:00''| Lvl= 3-6 | Drop=  [[Bat Wing]]<br>[[Fiend Blood]]| Steal=  | Family= Giant Bats| NumSpawns= 26| Note= L, H}}
+
+{{TableMobLine-Regular | Name= River Crab| Spawn= | Lvl= 3-6 | Drop=  [[Lufet Salt]]<br>[[Rock Salt]]| Steal=  [[Rock Salt]]| Family= Crabs| NumSpawns= 8| Note= H}}
+
+{{TableMobLine-Regular | Name= Scarab Beetle| Spawn= | Lvl= 3-6 | Drop=  [[Beetle Jaw]]<br>[[Insect Wing]]| Steal=  | Family= Beetles| NumSpawns= 22| Note= L, S, Sc}}
+
+{{TableMobLine-Regular | Name= Orcish Fodder| Spawn= | Lvl= 3-8 | Drop=  [[Orcish Axe]]| Steal=  [[Beastcoin]]| Family= Orcs| NumSpawns= 12| Note= A, L, S, Sc}}
+
+{{TableMobLine-Regular | Name= Orcish Grappler| Spawn= | Lvl= 3-8 | Drop= | Steal=  [[Beastcoin]]| Family= Orcs| NumSpawns= 9| Note= A, L, S, Sc}}
+
+{{TableMobLine-Regular | Name= Enchanted Bones| Spawn= ''During 20:00 - 4:00''| Lvl= 4-8 | Drop=  [[Bone Chip]]| Steal=  [[Bone Chip]]| Family= Skeletons| NumSpawns= 15| Note= A, H, HP}}
+
+{{TableMobLine-Regular | Name= Goblin Thug| Spawn= | Lvl= 4-8 | Drop=  [[Beastcoin]]<br>[[Goblin Armor]]<br>[[Goblin Mask]]<br>[[Wild Onion]]<br>| Steal=  [[Beastcoin]]| Family= Goblins| NumSpawns= 18| Note= A, L, S}}
+
+{{TableMobLine-Regular | Name= Goblin Weaver| Spawn= | Lvl= 4-8 | Drop= [[Cotton Thread]]<br>[[Cotton Cloth]]<br>[[Goblin Armor]]<br>[[Goblin Mask]]<br>[[Grass Cloth]]<br>[[Grass Thread]]| Steal=  [[Grass Thread]]| Family= Goblins| NumSpawns= 15| Note= A, L, S}}
+
+{{TableMobLine-Regular | Name= Orcish Mesmerizer| Spawn= | Lvl= 4-8 | Drop= [[Ash Clogs]]<br>[[Circlet]]<br>[[Bind|Scroll of Bind]]<br>[[Blind|Scroll of Blind]]| Steal=  [[Beastcoin]]| Family= Orcs| NumSpawns= 9| Note= A, L, S, Sc}}
+
+{{TableMobLine-Regular | Name= Goblin Digger| Spawn= | Lvl= 5-8 | Drop=  [[Goblin Armor]]<br>[[Goblin Mask]]| Steal=  [[Beastcoin]]<br>[[Pickaxe]]| Family= Goblins| NumSpawns= 1| Note= A, L, S}}
+
+{{TableMobLine-Regular | Name= Goblin Fisher| Spawn= | Lvl= 5-8 | Drop=  [[Beastcoin]]<br>[[Clothespole]]<br>[[Bamboo Fishing Rod]]<br>[[Fastwater Fishing Rod]]<br>[[Yew Fishing Rod]]<br>[[Goblin Mail]]<br>[[Goblin Helm]]| Steal= [[Willow Fishing Rod]]| Family= Goblins| NumSpawns= 4| Note= A, L, S}}
+
+{{TableMobLine-Regular | Name= Tainted Hound| Spawn= ''During 20:00 - 4:00''| Lvl= 5-8 | Drop= [[Revival Tree Root]]<br>[[Wolf Hide]] | Steal=  | Family= Hounds| NumSpawns= 7| Note= A, H, HP}}
+
+{{TableMobLine-Regular | Name= Wild Sheep| Spawn= | Lvl= 5-8 | Drop=  [[Giant Sheep Meat]]<br>[[Sheep Tooth]]<br>[[Sheepskin]]| Steal= [[Sheep Wool]] | Family= Sheep| NumSpawns= 32| Note= L, S}}
+
+{{TableMobLine-Regular | Name= Bomb| Spawn= ''During foggy weather''| Lvl= 8-10 | Drop=  [[Bomb Arm]]<br>[[Bomb Ash]]| Steal=  | Family= Bombs| NumSpawns= 3| Note= A, S, M}}
+
+{{TableMobLine-Regular | Name= Passage Crab| Spawn= ''Fished up''| Lvl= 12-15 | Drop=  [[Rock Salt]]| Steal=  [[Rock Salt]]| Family= Crabs| NumSpawns= 1| Note= A, H}}
+
+{{TableMobLine-Regular | Name= Land Crab| Spawn= ''Fished up''| Lvl= ??? | Drop=  [[Rock Salt]]| Steal=  [[Rock Salt]]| Family= Crabs| NumSpawns= 1| Note= A, H}}
+
+{{TableMobLine-Regular | Name= Limicoline Crab| Spawn= ''Fished up''| Lvl= ??? | Drop=  [[Land Crab Meat]]<br>[[Rock Salt]]| Steal=  [[Rock Salt]]| Family= Crabs| NumSpawns= 1| Note= A, H}}
+<!--
+{{TableMobLine-Regular | Name= Pixie| Spawn= | Lvl= ??? | Drop= | Steal= | Family= Pixies| NumSpawns= {{question}}| Note= S, HP}}
+-->
+{{TableMobLine-Regular | Name= Tree Crab| Spawn= ''Fished up''| Lvl= ??? | Drop=  [[Rock Salt]]| Steal=  [[Rock Salt]]| Family= Crabs| NumSpawns= 1| Note= A, H}}
+
+{{TableMobLine-Regular | Name= Vermivorous Crab| Spawn= ''Fished up''| Lvl= ??? | Drop=  [[Rock Salt]]| Steal=  [[Rock Salt]]| Family= Crabs| NumSpawns= 1| Note= A, H}}
+
+{{TableMobFooter-Regular}}
+
+==[[:Category:Bestiary|Event Monsters]] Found Here==
+'''Garrison:''' [[West Ronfaure/Garrison]]
+{{TableMobHeader-Special}}
+<!--
+{{TableMobLine-Special| Name=Gougetooth Ganzaga | Spawn=''[[Field Parchment]]'' | Lvl=  | Drop=  | Steal=  | Family=Rabbits | NumSpawns=1 | Note=A, L, S, Sc   }}
+-->
+{{TableMobLine-Special| Name= Marauder Dvogzog| Spawn= ''Spawned Mission: [[Prestige of the Papsque]]''| Lvl= 67 | Drop= | Steal= [[Beastcoin]]| Family= Orcs| NumSpawns= 1 | Note= A, S, Sc }}
+
+{{TableMobFooter-Special}}

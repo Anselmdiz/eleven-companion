@@ -1,0 +1,139 @@
+{{Category Page Header
+|ToC=
+|Float=
+|Image=
+|Image Size=
+|Image Link=
+|Intro Text='''Skillchains''' take place when two abilities with appropriate skillchain properties are used subsequently, in a valid order, and within the necessary time window (3-10 seconds). Skillchains always deal magic damage.
+|Secondary Text=
+}}
+
+The following abilities can give Skillchain properties:
+* '''Skillchains'''
+* [[:Category:Weapon Skills|Weapon Skills]]
+** [[AoE]] [[:Category:Weapon Skills|Weapon Skills]] will only give skillchain properties to their target.
+* [[Blood Pact: Rage|Rage Blood Pacts]]
+* [[Chain Affinity]] + [[:Category:Blue Magic|Physical Blue Magic]]
+* [[Immanence]] + [[:Category:Elemental Magic|Elemental Magic Spell]]
+** [[:Helix|Helix Spells]] used with Immanence confer exceptionally long Skillchain and [[Magic Burst]] windows (two seconds longer).
+* [[Konzen-ittai]]/[[Wild Flourish]] (opening only)
+
+Not every combination of skillchain properties can create a skillchain, and sometimes different skillchains can be created from the same two properties if they are combined in the opposite order. For instance:
+* {{compression}} [[:Category:Compression|Compression]] -> {{transfixion}} [[:Category:Transfixion|Transfixion]] makes a {{transfixion}} [[:Category:Transfixion|Transfixion]] skillchain.
+* {{transfixion}} [[:Category:Transfixion|Transfixion]] -> {{compression}} [[:Category:Compression|Compression]] makes a {{compression}} [[:Category:Compression|Compression]] skillchain.
+
+This is called "reciprocal," because either order is valid.
+
+There are also "nonreciprocal" skillchains, where only one order of properties works. For example:
+* {{transfixion}}[[:Category:Transfixion|Transfixion]] -> {{scission}} [[:Category:Scission|Scission]] = {{distortion}} [[:Category:Distortion|Distortion]]
+* {{scission}} [[:Category:Scission|Scission]] -> {{transfixion}} [[:Category:Transfixion|Transfixion]] does not make a Skillchain.
+
+Skillchaining is generally only usable by players, but certain enemies are capable of Skillchaining as well - usually humanoid enemies that use player weaponskills. One enemy ([[Tenzen]]) even has a unique Skillchain called "Cosmic Elucidation."
+
+There are four "Levels" of Skillchains and Skillchain properties. The properties within a level can only skillchain with other properties within the level, and will result in a skillchain that's either the same level or one higher. So Level 1 properties combine with other Level 1 properties and make either Level 1 or Level 2 properties. Level 2 properties combine to make Level 2 or Level 3 properties.
+
+== Skillchain Damage ==
+Skillchain damage is determined by eight factors at the moment:
+* The damage of the action that created the current skillchain (Closing Damage).
+* The number of skillchain used in sequence so far and the current skillchain level (see table below).
+* [[Skillchain Bonus]]
+** Gear, Trait, Gifts, Aeonic Aftermath. Caps at 50%.
+***Job Point Bonuses are added to this bonus and can exceed the 50% cap
+****Affects [[Wild Flourish|Wild Flourish (Flourish II effect)]], [[Konzen-ittai]] Effect, [[Meikyo Shisui]] effect
+* Skillchain Damage
+** Ex. [[Sengikori]].
+* [[Magic Damage (Statistic)]]
+* Day/Weather Bonuses (can be forced using Obis)
+* Staff Affinity
+* Elemental Affinity
+* [[Resist|Resistance Rank]]
+* Magic Damage Taken modification of the target (like [[:Category:Shell Spell|Shell]])
+
+The equation would be:
+: '''Equation:''' Skillchain damage = ( Closing Damage {{math|times}} (Skillchain Level/Number from Table) {{math|times}} (1 + [[Skillchain Bonus]]{{math|divide}}100) + Magic Damage ) {{math|times}} (1 + Skillchain Damage+%/100) {{math|times}} (1 + Day/Weather bonuses) {{math|times}} (1 + Staff Affinity) {{math|times}} (1 + Elemental Affinity) {{math|times}} (Resistance Rank) {{math|times}} (Monster magic damage reductions)
+: ''Example:'' A character is doing a level 1 skillchain with two [[:Category:Weapon Skills|Weapon Skills]], 30 [[Skillchain Bonus]], and no relevant day/weather/affinity, and the monster's resistance rank is 100%. The closing damage is 500.
+:: 325 = [[floor]]( ( 500 {{math|times}} 0.5 {{math|times}} 1.3 + 0 ) {{math|times}} 1 {{math|times}} 1 {{math|times}} 1 {{math|times}} 1 {{math|times}} 100%)
+
+If you are deciding what kind of skillchain you will make, it's necessary to strike a balance between number of weapon skills per skillchain and skillchain damage. For instance, if you have the potential to make a level 3 and then level 4 skillchain with 3 weaponskills, is it better to do that twice or do a level 1 skillchain, three level 2 skillchains, and then a 3 and 4 skillchain? The answer to this varies from job to job, and will depend a lot on the weapon skills you are forced to use to do the longer skillchain. Typically [[:Category:Weapon Skills|Weapon Skills]] with lower properties are also weaker than [[:Category:Weapon Skills|Weapon Skills]] with higher properties, so it is often difficult to argue for skillchain length over level.
+
+
+'''2''' | '''3''' | '''4''' | '''5''' | '''6''' | '''7+'''
+'''Level 1''' | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0
+'''Level 2''' | 0.6 | 0.75 | 1.0 | 1.25 | 1.5 | 1.75
+'''Level 3''' | 1.0 | 1.5 | 1.75 | 2.0 | 2.25 | 2.5
+'''Radiance/Umbra''' | 1.5 | 1.8 | 2.1 | 2.4 | 2.7 | 3.0
+
+
+It should be noted that increasing the number of [[:Category:Weapon Skills|Weapon Skills]] used to make a [[Skillchain]] also increases the [[Magic Burst]] damage.
+
+=== Skillchain Damage Element ===
+Level 1 Skillchains have a single elemental property and always are composed of that element's damage. Level 2, 3, and 4 skillchains are composed of multiple elements and have the potential to be any one of them. For instance, {{fusion}} [[:Category:Fusion|Fusion]] can be either light or fire elemental damage, and would be affected by {{Item Tooltip|Korin Obi}} or {{Item Tooltip|Karin Obi}}, respectively. Skillchains do elemental damage of the element the monster has the lowest resistance rank in, which can be affected by things like [[Rayke]]. If multiple elements in the skillchain tie for the lowest rank of the target, it defaults to the first option in the following priority order: <br> {{fire}} → {{ice}} → {{wind}} → {{earth}} → {{thunder}} → {{water}} → {{light}} → {{dark}}
+
+'''Example:''' If you use a {{distortion}} [[:Category:Distortion|Distortion]] skillchain on a [[Water Elemental]], it will deal ice damage due to its high water resistance rank, while on an [[Ice Elemental]] it will instead do water damage. If instead you use Distortion on an [[Earth Elemental]], a monster with equal ice and water ranks, it will deal ice damage due to ice being higher priority than water.
+
+This is particularly relevant when it comes to [[:Category:Elemental Obi|Elemental Obi]]s, which can be used to force day/weather bonuses to apply to your skillchains. For instance, {{Item Tooltip|Hyorin Obi}} worn on a 2000 damage Weapon Skill to close a 2-step {{darkness}} [[:Category:Darkness|Darkness]] skillchain when it deals ice damage on iceday would another 200+ damage to the skillchain, which may be better a better increase in total damage than you can get from another belt in that situation.
+
+'''Warning:''' if an enemy absorbs an element, then skillchains will prioritize that element, therefore healing the enemy. For example: the Rhapsodies NM [[Siren (Notorious Monster)|Siren]] absorbs {{wind}} Wind, so {{fragmentation}} [[:Category:Fragmentation|Fragmentation]] and {{lightSC}} [[:Category:Light|Light]] skillchains will attempt to deal {{wind}} Wind damage, which then heals her.
+
+== Multiple Skillchain Properties ==
+Many [[:Category:Weapon Skills|Weapon Skills]] have multiple Skillchain properties. You will notice that these are separated out into primary, secondary, and ternary properties. They attempt to skillchain in that order. So the primary property will attempt to skillchain with the previous property. If it cannot then the secondary property will attempt to skillchain. If that fails, then the ternary one will attempt to skillchain.
+
+If the monster has no active skillchain property, then it receives the three in the listed order. They would be compared to any following property(ies) in order. If a Skillchain is made, then that Skillchain property becomes the only one active on the monster.
+
+== Level 1 Skillchains ==
+There are 19 ways to make skillchains with level 1 properties and 12 different skillchains that can be made (8 ''level 1'', 4 '''level 2'''). It is possible to skillchain level 1 properties continuously with a little planning, thanks to the reciprocal properties and large number of possible skillchains. For instance, [[Cyclone]] ({{detonation}} [[:Category:Detonation|Detonation]]/{{scission}} [[:Category:Scission|Scission]]) can be used over and over to skillchain with itself. Not all reciprocal skillchains can be used this way, because some make level 2 skillchains. Still, this can be used to increase the number of weaponskills in a skillchain before elevating it to a higher skillchain level.
+
+Level 1 Skillchains will always be the same as the property of the closing weapon skill that was used. Level 1 properties can make Level 2 Skillchains when combined in the proper way, but there is no rhyme or reason to it. For instance, it doesn't make much sense that {{light}} Light ({{transfixion}} Transfixion) -> {{earth}} Earth ({{scission}} Scission) would make Ice/Water, but not any other combination. The only way to really represent it is a table.
+
+
+'''Second''' | '''First Property'''
+'''Property''' | '''[[Transfixion]]''' | '''[[Compression]]''' | '''[[Liquefaction]]''' | '''[[Scission]]''' | '''[[Reverberation]]''' | '''[[Detonation]]''' | '''[[Induration]]''' | '''[[Impaction]]'''
+'''[[Transfixion]]''' | {{Transfixion}} ''[[:Category:Transfixion|Transfixion]]'' | {{x}} | {{x}} | {{x}} | {{x}} | {{x}} | {{x}}
+'''[[Compression]]''' | {{Compression}} ''[[:Category:Compression|Compression]]'' | {{x}} | {{x}} | {{x}} | {{Gravitation}} '''[[:Category:Gravitation|Gravitation]]''' | {{Compression}} ''[[:Category:Compression|Compression]]'' | {{x}}
+'''[[Liquefaction]]''' | {{x}} | {{x}} | {{Liquefaction}} ''[[:Category:Liquefaction|Liquefaction]]'' | {{x}} | {{x}} | {{x}} | {{Liquefaction}} ''[[:Category:Liquefaction|Liquefaction]]''
+'''[[Scission]]''' | {{Distortion}} '''[[:Category:Distortion|Distortion]]''' | {{x}} | {{Scission}} ''[[:Category:Scission|Scission]]'' | {{x}} | {{Scission}} ''[[:Category:Scission|Scission]]'' | {{x}} | {{x}}
+'''[[Reverberation]]''' | {{Reverberation}} ''[[:Category:Reverberation|Reverberation]]'' | {{x}} | {{x}} | {{Reverberation}} ''[[:Category:Reverberation|Reverberation]]'' | {{x}} | {{Fragmentation}} '''[[:Category:Fragmentation|Fragmentation]]''' | {{x}}
+'''[[Detonation]]''' | {{x}} | {{Detonation}} ''[[:Category:Detonation|Detonation]]'' | {{x}} | {{Detonation}} ''[[:Category:Detonation|Detonation]]'' | {{x}} | {{x}} | {{Detonation}} ''[[:Category:Detonation|Detonation]]''
+'''[[Induration]]''' | {{x}} | {{x}} | {{x}} | {{x}} | {{Induration}} ''[[:Category:Induration|Induration]]'' | {{x}} | {{x}}
+'''[[Impaction]]''' | {{x}} | {{x}} | {{Fusion}} '''[[:Category:Fusion|Fusion]]''' | {{x}} | {{Impaction}} ''[[:Category:Impaction|Impaction]]'' | {{x}} | {{Impaction}} ''[[:Category:Impaction|Impaction]]''
+
+
+== Level 2 Skillchains ==
+Level 2 Skillchains can be [[Magic Burst]]ed using two elements and their aligned [[weapon skill]]s combine to make either another Level 2 Skillchain or a Level 3 Skillchain. Like Level 1 Skillchains, these can be used circularly to increase the number of weapon skills in a chain before elevating it to level 3, but it requires a complicated pattern and access to all four level 2 properties.
+
+== Level 3 Skillchains ==
+Level 3 Skillchains are created by combining the appropriate Level 2 properties.<br />Level 3 Skillchains inflict more damage, but cannot be cycled to increase the number of weapon skills in a chain like Level 1 and Level 2 skillchains as they can only be continued once by a Level 4 skillchain.
+
+
+'''Second''' | '''First Property'''
+'''Property''' | '''[[:Category:Gravitation|Gravi]]''' | '''[[:Category:Gravitation|tation]]''' | '''[[:Category:Distortion|Disto]]''' | '''[[:Category:Distortion|rtion]]''' | '''[[:Category:Fusion|Fus]]''' | '''[[:Category:Fusion|ion]]''' | '''[[:Category:Fragmentation|Fragmen]]''' | '''[[:Category:Fragmentation|tation]]'''
+'''[[:Category:Gravitation|Gravi]]''' | '''[[:Category:Gravitation|tation]]''' | {{Darkness}} '''[[:Category:Darkness|Darkness]]''' | {{Gravitation}} ''[[:Category:Gravitation|Gravitation]]'' | {{x}}
+'''[[:Category:Distortion|Disto]]''' | '''[[:Category:Distortion|rtion]]''' | {{Darkness}} '''[[:Category:Darkness|Darkness]]''' | {{x}} | {{Distortion}} ''[[:Category:Distortion|Distortion]]''
+'''[[:Category:Fusion|Fus]]''' | '''[[:Category:Fusion|ion]]''' | {{x}} | {{Fusion}} ''[[:Category:Fusion|Fusion]]'' | {{LightSC}} '''[[:Category:Light|Light]]'''
+'''[[:Category:Fragmentation|Fragmen]]''' | '''[[:Category:Fragmentation|tation]]''' | {{Fragmentation}} ''[[:Category:Fragmentation|Fragmentation]]'' | {{x}} | {{LightSC}} '''[[:Category:Light|Light]]'''
+
+
+<div style="text-align: center;">Level 2s may be looped continually, i.e.<br />
+{{Gravitation}} ''[[:Category:Gravitation|Gravitation]]'' → {{Fragmentation}} ''[[:Category:Fragmentation|Fragmentation]]'' → {{Distortion}} ''[[:Category:Distortion|Distortion]]'' → {{Fusion}} ''[[:Category:Fusion|Fusion]]'' → {{Gravitation}} ''[[:Category:Gravitation|Gravitation]]''</div>
+
+== Level 4 Skillchains ==
+Level 4 Skillchains ({{darkness}} [[Double Darkness]], {{lightSC}} [[Double Light]], {{radiance}} [[Radiance]], and {{umbra}} [[Umbra]]) are created by combining two Level 3 Skillchain properties and are functionally the same as Level 3 Skillchain except that they cannot be continued further. Thus, combining two Level 3 properties directly (like [[Konzen-ittai]]->[[Tachi: Kaiten]]) will create a {{lightSC}} "[[Level 4 Light|Light]]" Skillchain that cannot be continued by another level 3 property, despite only one {{lightSC}} "[[:Category:Light|Light]]" skillchain having been created. There is no real consensus on a name for these properties, but some proposed options are given [http://ffxi.allakhazam.com/forum.html?forum=10&mid=1312810027293934554 here].
+
+
+'''Second''' | '''First Property'''
+'''Property''' | '''[[:Category:Light|Light]]''' | '''[[:Category:Darkness|Darkness]]'''
+'''[[:Category:Light|Light]]''' | {{LightSC}} '''[[Level 4 Light]]''' | {{x}}
+'''[[:Category:Darkness|Darkness]]''' | {{x}} | {{Darkness}} '''[[Level 4 Darkness]]'''
+
+
+== Resistance Rank Modification ==
+During the magic burst window of a skillchain, the target's elemental resistance ranks for every element composing the skillchain are lowered by one stage.  As such, monsters are less resistant to the matching elemental magical effects of all kinds during this window, even ones that cannot [[Magic Burst]]. This effect resets with each successive skillchain. See [[Resist#Resistance_Ranks|Resistance Ranks]] for more information.
+
+== Skillchain Chart ==
+Though it is now outdated due to new weaponskills, this chart was a mainstay for years and still illustrates most of the important relationships:
+
+== References ==
+* [http://www.bluegartr.com/threads/103734-Skillchain-Elemental-Affinity Skillchain Elemental Damage (Stromgarde and friends, BG)]
+*[https://forum.square-enix.com/ffxi/threads/42614-Jun-17-2014-%28JST%29-Version-Update#:~:text=Skillchains%20have%20been%20adjusted%20to%20that%20they%20may%20no%20longer%20be%20resisted%2C%20but%20their%20potency%20will%20now%20vary%20depending%20on%20the Skillchain damage can no longer be resisted and damage is now affected by the target's resistances. Jun 17, 2014 (JST) Version Update.]
+
+{{skillchain nav}}

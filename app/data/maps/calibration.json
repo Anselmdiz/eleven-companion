@@ -1,0 +1,4 @@
+{
+  "_notes": "Grid measured on the wiki map West_Ronfaure.png (512x512): columns A-O (15), rows 1-15; letters/numbers sit in a ~16 px frame, so the grid spans about 16..500 px. Fractions of image width/height. Per-zone entries override any default key (cols, rows, x0, y0, x1, y1).",
+  "default": {"cols": 15, "rows": 15, "x0": 0.031, "y0": 0.031, "x1": 0.977, "y1": 0.977}
+}

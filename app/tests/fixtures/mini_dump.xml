@@ -1,0 +1,8 @@
+<mediawiki xmlns="http://www.mediawiki.org/xml/export-0.11/" xml:lang="en">
+  <siteinfo><sitename>Mini</sitename></siteinfo>
+  <page><title>Alpha</title><ns>0</ns><id>1</id><revision><timestamp>2020-01-01T00:00:00Z</timestamp><text>==Intro==
+Alpha is a [[page]].</text></revision></page>
+  <page><title>Beta/Sub</title><ns>0</ns><id>2</id><revision><timestamp>2020-01-02T00:00:00Z</timestamp><text>Beta text.</text></revision></page>
+  <page><title>Gamma</title><ns>0</ns><id>3</id><revision><timestamp>2020-01-03T00:00:00Z</timestamp><text>==Drops==
+* [[Gil]]</text></revision></page>
+</mediawiki>

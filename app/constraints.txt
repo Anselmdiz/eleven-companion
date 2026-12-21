@@ -1,0 +1,69 @@
+# Pinned versions for build.bat (pip install -r requirements.txt -c constraints.txt).
+# Taken from the tested Mac venv (pip freeze, 2026-12-20): requirements.txt packages and
+# their cross-platform transitive dependencies only. Not listed on purpose:
+# - Mac-only wheels (pyobjc-*) and dev tools (pytest...).
+# - Windows-only wheels, not testable on the Mac: pycaw, comtypes, pythonnet, clr_loader,
+#   colorama, pywin32... stay as requirements.txt says (nvidia-*: pinned by major there).
+# - pyinstaller (build tool, not in the Mac venv): requirements.txt floor applies.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+attrs==26.1.0
+av==19.1.0
+beautifulsoup4==4.15.0
+bottle==0.13.5
+certifi==2026.11.20
+cffi==2.1.1
+click==8.5.1
+cloudpickle==3.1.3
+ctranslate2==4.9.4
+ddgs==9.16.1
+dlinfo==2.0.0
+espeakng-loader==0.2.4
+fastapi==0.168.3
+faster-whisper==1.2.1
+filelock==4.7.0
+flatbuffers==26.12.11
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.2
+httpcore2==2.18.1
+httpcore==1.0.9
+httpx2==2.18.1
+httpx==0.29.0
+huggingface_hub==2.8.0
+idna==3.22
+joblib==1.6.0
+kokoro-onnx==0.6.1
+lxml==6.2.1
+mwparserfromhell==0.7.3
+numpy==2.5.5
+onnxruntime==1.32.0
+opentelemetry-api==1.46.2
+packaging==26.4
+pathvalidate==3.3.1
+phonemizer==3.6.0
+pillow==13.0.0
+piper-tts==1.9.2
+primp==2.0.2
+protobuf==7.37.1
+proxy_tools==0.1.0
+pycparser==3.12
+pydantic==2.14.4
+pydantic_core==2.50.5
+pynput==1.8.2
+pystray==0.19.5
+pywebview==6.2.1
+PyYAML==6.0.5
+RapidFuzz==4.0.1
+six==1.17.0
+sounddevice==0.5.6
+soupsieve==4.1.6
+starlette==1.11.2
+tokenizers==0.23.3
+tomlkit==0.15.3
+tqdm==4.70.2
+truststore==0.10.5
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.58.0

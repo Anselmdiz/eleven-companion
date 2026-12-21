@@ -1,0 +1,19 @@
+# BG-Wiki pages (www.bg-wiki.com/ffxi/<Title>) imported as rank 2, tag "mechanics".
+# 75 era only: Campaign is left out (not on Horizon). Post-75 sections of these pages are
+# dropped by heading (see bgwiki_mechanics.is_post75_heading).
+pages = [
+  # combat
+  "Skillchain", "Magic Burst", "Enmity", "TP", "Weapon Skill", "Level Correction",
+  "Resist", "Magic Accuracy", "Accuracy", "Evasion", "Defense", "Attack", "Critical Hit",
+  "Double Attack", "Triple Attack", "Store TP", "Haste", "Dual Wield", "Parry", "Guard",
+  "Shadow", "Magic Evasion", "Magic Attack Bonus", "Magic Defense Bonus", "Counter", "Status Effects",
+  "Day", "Weather", "Food", "Healing", "Refresh",
+  # progression
+  "Subjob", "Merit Points", "Experience Points", "Level Sync",
+  # crafting, fishing, gathering
+  "Fishing", "Crafting", "Synthesis", "Harvesting", "Mining",
+  # thief, pets, support
+  "Treasure Hunter", "Steal", "Charm", "Aggressive", "Phantom Roll", "Songs",
+  # endgame systems of the 75 era
+  "Conquest", "Besieged", "Assault", "Limbus", "Dynamis", "Sky", "Salvage",
+]

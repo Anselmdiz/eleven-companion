@@ -1,0 +1,134 @@
+{{Job Trait
+|desc=Increases chance of getting treasure.
+|type=Level
+|Insert Job Trait Level Template=
+{{Job Trait Level
+|tier=I
+|jlevels=THF15, BLU98*
+|value=[[#Notes|See Table]]
+}}
+{{Job Trait Level
+|tier=II
+|jlevels=THF45
+|value=[[#Notes|See Table]]
+}}
+{{Job Trait Level
+|tier=III
+|jlevels=THF90
+|value=[[#Notes|See Table]]
+}}
+|blu=yes
+|notes=
+{|
+
+Treasure Hunter Drop Rate Data Points
+TH Level | Very Common | Common | Uncommon | Rare | Very Rare | Super Rare | Ultra Rare
+0 | 24.00% | 15.00% | 10.00% | 5.00% | 1.00% | 0.50% | 0.10%
+1 | 48.00% | 30.00% | 12.00% | 6.00% | 1.50% | 0.75% | 0.20%
+2 | 56.00% | 40.00% | 15.00% | 7.00% | 2.00% | 1.00% | 0.30%
+3 | 60.00% | 42.50% | 16.50% | 7.50% | 2.25% | 1.20% | 0.35%
+4 | 64.00% | 45.00% | 18.00% | 8.00% | 2.50% | 1.40% | 0.40%
+5 | 66.66% | 47.50% | 19.00% | 8.50% | 3.00% | 1.60% | 0.45%
+6 | 68.00% | 50.00% | 20.00% | 9.00% | 3.50% | 1.80% | 0.50%
+7 | 69.00% | 52.50% | 21.00% | 9.50% | 4.00% | 2.00% | 0.60%
+8 | 70.50% | 55.00% | 22.50% | 10.50% | 4.75% | 2.30% | 0.70%
+9 | 72.00% | 57.50% | 24.00% | 11.50% | 5.50% | 2.60% | 0.80%
+10 | 73.50% | 60.00% | 26.50% | 12.50% | 6.50% | 3.00% | 0.90%
+11 | 74.00% | 62.50% | 28.00% | 13.50% | 7.50% | 3.50% | 1.00%
+12 | 76.00% | 65.00% | 29.50% | 15.50% | 8.25% | 4.00% | 1.15%
+13 | 78.00% | 67.50% | 31.00% | 17.50% | 9.00% | 4.50% | 1.30%
+14 | 80.00% | 70.00% | 32.50% | 20.00% | 10.00% | 5.00% | 1.50%
+
+|valign="top"|
+* This trait is not believed to make "superior" treasure drop, but it increases the odds that you will get items and by default increases the odds "superior" will drop.
+** ''Example:'' There are some items that share treasure slots, such as [[Strider Sword]] and [[Sarutobi Kyahan]] from [[Quu Domi the Gallant]].  One of the two always drops.  In this situation, Treasure Hunter will not make both or all items drop and is unlikely to affect them in any way.
+*With THF as a main job, the effect of equipment, atma, and job ability bonuses on Treasure Hunter is limited to a base of Treasure Hunter +8. This can be raised to a maximum of +12 (or +14, see below) through procs during battle.
+*With any other main job, the base effect is limited to Treasure Hunter +4.<sup>[http://forum.square-enix.com/ffxi/threads/40657-Mar-18-2014-%28JST%29-Version-Update?p=498469&viewfull=1#post498469]</sup>
+*[[Trust Magic|Trusts]] on THF or /THF are capable of applying Treasure Hunter on a mob. Note that they do not gain access to higher than the first Treasure Hunter trait, regardless of the level they are summoned at.
+**THF trusts: Aldo, Aldo (UC), Chacharoon, Fablinix, Jakoh Wahcondalo (UC), Lehko Habhoka, Lion I, Lion II, Maximilian, Nanaa Mihgo, and Romaa Mihgo.
+**/THF trusts: Ark Angel MR, Maat, and Margret.
+*Pets are limited to the first Treasure Hunter trait. [[Version Update (03/26/2012)|(As of 2012)]]
+** [[Threestar Lynn]] (lv. 99-119 Ladybug), [[Dipper Yuly]] (lv. 76-114 Ladybug), [[Faithful Falcorr]] (lv. 86-114 Hippogryph)
+
+===Applying Treasure Hunter:===
+* Treasure Hunter works as a [[debuff]] effect on the monster. The player with Treasure Hunter must take some aggressive action against the mob in order to apply the Treasure Hunter effect. Afterwards, the effect will remain even if the player is dead, no longer present in the party, or in the zone.
+** It is possible to apply Treasure Hunter using an [[AoE]] attack.
+** The effect is only removed if the mob becomes [[passive]] and regenerates.
+** The effect of Treasure Hunter +1 items are considered and applied after the first enmity generation, and then can be removed even before a "proc".
+===Treasure Hunter Proc System:===
+* The Treasure Hunter [[proc]] system was introduced in the December 2010 update and applies to players using [[Thief]] main job, as well as the [[Ranger]] job ability [[Bounty Shot]].
+* The maximum base Treasure Hunter level that can be applied from the first action against an enemy is 8.
+**This includes the Treasure Hunter trait.
+**The [[Kupower]] "Treasure Hound" is not subject to this cap. In areas affected by [[Kupower]]s, it is possible to apply TH9 on the first action.
+*Treasure Hunter can be increased up to a maximum value of 12, with 0 [[Job Points]] invested into Thief Job Points or via [[Bounty Shot]].
+**The 100 [[Job Points]] Gift on THF increases the maximum possible value of Treasure Hunter to '''13'''.
+**The 1200 [[Job Points]] Gift on THF increases the maximum possible value of Treasure Hunter to '''14'''.
+* [[Bounty Shot]] allows the initial application of TH2 (up to TH5 with [[Bounty Shot]]+3) and can also cause upgrades between TH levels with repeated usage (up to a maximum of '''7''' with [[Bounty Shot]]+3).
+* Upgrading TH levels from normal attack rounds is inversely proportional to the difference between your current TH level in trait/gear and the monster's current TH level<sup>[http://forum.square-enix.com/ffxi/threads/27974-TH-Procing?p=377001#post377001]</sup>.
+** ''Example 1:'' If you plant TH6 on the monster by pulling with your TH gear on and then continue to use your TH gear while you kill the monster, there is a 0-level gap between your current TH level and the monster's current TH level. This makes it "easy" to proc.
+** ''Example 2:'' If you plant TH6 on the monster by pulling with your TH gear on and then swap to TH3 to kill the monster, there is a 3-level gap between your current TH level and the monster's current TH level. This makes it comparatively more difficult to proc.
+**A proposed model that is within margin of error of the testing and has a clear pattern could be: 4% with 0 level gap, 2% with 1 level gap, 1% with 2 level gap, 0.5% with 3 level gap, 0.25% with 4 level gap, and 0.125% with 5 level gap [https://www.ffxiah.com/forum/topic/55788/treasure-hunter-proc-rate-testing-th-8-versus-14/7/].
+** There is a much greater chance of TH level upgrade from Sneak or Trick Attack (approximately 10x).
+***This is multiplicative to the TH up bonus from [[Feint]] merits.
+** Treasure Hunter can only proc on the first hit of an attack round.
+** Attacks must do damage in order to potentially upgrade Treasure Hunter effectiveness. Hits for 0 do not count.
+** Treasure Hunter can proc on the first hit of weaponskills, but will not display any message when it does.
+====Summary:====
+* Treasure Hunter I/II seem to offer a substantial bonus over no-Treasure Hunter, but Treasure Hunter >III is less potent.
+** Treasure Hunter '''diminishing returns''' have been confirmed by Sicycre, Community Rep, on the [http://forum.square-enix.com/ffxi/threads/55869-Question-about-Treasure-Hunter-Aurix-and-Dynamis-Divergence%21?p=622880#post622880 Official Forums].
+* Combining all the proc-system factors, TPing and SA/TAing in equipment with Treasure Hunter +1 will allow you to reach high TH levels much more rapidly (See References).
+====Charts:====
+<span class="mbt-hover">[[File:XI_TH_DropRate.png|550px]]<span class="mbt-tooltip">[[File:XI_TH_DropRate.png|link=]]</span></span>
+<span class="mbt-hover">[[File:Treasure Hunter Relative.png|550px]]<span class="mbt-tooltip">[[File:Treasure Hunter Relative.png|link=]]</span></span>
+
+{{Blue Magic Job Trait
+|SetPointRequirement=12   
+|Insert Blue Magic JT Detail Template=
+{{Blue Magic JT Detail
+|spell=Charged Whisker     
+|level=88    
+|setpoints=4     
+|traitpoints=6     
+}}
+{{Blue Magic JT Detail
+|spell=Evryone. Grudge     
+|level=90    
+|setpoints=4     
+|traitpoints=6     
+}}
+{{Blue Magic JT Detail
+|spell=Amorphic Spikes     
+|level=98    
+|setpoints=4     
+|traitpoints=6     
+}}
+}}
+*Setting only two spells will grant the trait [[Gilfinder]] instead.
+}}
+
+
+Treasure Hunter +X Gear
+Item | Level | Slot | Jobs | Bonus
+{{Item Tooltip|Thief's Knife}} | 70 | [[Dagger]] | THF | +1
+{{Item Tooltip|Wh. Rarab Cap +1|alt=White Rarab Cap +1}} | 1 | [[Head]] | All Jobs | +1
+{{Item Tooltip|Assassin's Armlets}} | 75 | [[Hands]] | THF | +1
+{{Item Tooltip|Asn. Armlets +1|alt=Assassin's Armlets +1}} | 75 | [[Hands]] | THF | +1
+{{Item Tooltip|Tarutaru Sash}} | 70 | [[Waist]] | MNK / WHM / BLM / RDM / PLD / BRD / RNG / SMN /BLU / PUP / SCH / GEO / RUN | {{augment}} ([[Abyssea - La Theine]]): +1
+
+
+==References==
+* [http://www.bluegartr.com/threads/95489-TH-testing-final-results Enedin's Treasure Hunter Summary (Enedin, BG)]
+* [http://www.bluegartr.com/threads/63785-Drop-Rate-Analysis-and-Treasure-Hunter Drop Rate Analysis and Treasure Hunter Findings (Mojo, BG)]
+* [http://forum.square-enix.com/ffxi/threads/11492-Screwed-again-Proposed-THF-job-adjustments.?p=165935&viewfull=1#post165935 Treasure Hunter III sample (Insaniac, Official Forums)]
+* [http://forum.square-enix.com/ffxi/threads/12798-Treasure-Hunter-Testing?p=167964&viewfull=1#post167964 TH Upgrade Testing (Arcon, Official Forums)]
+* [http://www.bluegartr.com/threads/50420 Treasure Hunter discussion - (BG Forums)]
+* [http://www.bluegartr.com/threads/108198-Random-Facts-Thread-Traits-and-Stats-%28Player-and-Monster%29?p=5325375&viewfull=1#post5325375 Applying TH with AoE Magic (Yugl, BG)]
+* [http://www.bluegartr.com/threads/113366-TH-procs?p=5475918#post5475918 Wearing TH enhances the rate of TH upgrade (Ninjya and Motenten, BG Forums)]
+* [http://www.bluegartr.com/threads/112776-Dev-Tracker-Findings-Posts?p=5469894&viewfull=1#post5469894 Official Statement by SE regarding TH (SE with Translation by Slycer (BG Forums)]
+* [http://www.ffxiah.com/forum/topic/34755/thf-in-todays-ffxi/4/#2135368 Comparison of TH3 and TH6 in Dynamis (Fenrir.Motenten, FFXIAH)]
+* [http://www.bluegartr.com/threads/108198-Random-Facts-Thread-Traits-and-Stats-(Player-and-Monster)?p=5670209&viewfull=1#post5670209 Passive mobs remove TH (Rocl, BG Forums)]
+* [http://forum.square-enix.com/ffxi/threads/27974-TH-Procing?p=377001#post377001 SE on the probability of TH procing.]
+* [http://forum.square-enix.com/ffxi/threads/56550-Development-Q-A-March-2020?p=624996&viewfull=1#post624996 PAX East 2020 Dev QA Thread containing official TH chart]
+*[https://www.ffxiah.com/forum/topic/55788/treasure-hunter-proc-rate-testing-th-8-versus-14/7/ TH Proc data (Thorny)]
+*[https://wikiwiki.jp/ffxi/%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%80%E3%83%BC%E3%83%89%E3%82%B8%E3%83%A7%E3%83%96/%E3%82%B7%E3%83%BC%E3%83%95#v9ba4282 シーフ ジョブ特性  / トレジャーハンターIII（Thief job traits / Treasure Hunter III） (WikiWiki［JP］— wikiwiki.jp)]
+*[https://wiki.ffo.jp/html/1678.html 「トレジャーハンター（Treasure Hunter）」 (Friends of Windurst wiki［JP］— wiki.ffo.jp)]

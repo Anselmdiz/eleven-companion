@@ -1,0 +1,126 @@
+# Eleven Companion Help
+
+Eleven Companion answers HorizonXI questions in English. Hold the push-to-talk key or type in **Companion**. The first reply is meant to be useful while you play. Open the details for comparisons, routes and sources.
+
+## Quick start
+
+1. Start Ollama and Eleven Companion. On first launch, leave the window open while it downloads the models, the English voice and the wiki. Let the index finish building.
+2. Open **Settings**, enter your public **Character name** and select **Check**. Never enter your game password.
+3. In **Character**, check the main job, support job, nation and rank. Click a skill under **Crafts** to enter a level. The saved value also appears in Companion.
+4. Hold **Scroll Lock**, ask “What rings am I wearing?” and release the key. Press again to interrupt a reply.
+
+## Asking questions
+
+Type in the question field and press Enter or **Send**. Turn on **Read reply aloud** to hear typed replies as well. The microphone uses English transcription. Character names, items, jobs and locations keep their game names.
+
+Try these conversations in order, one question at a time.
+
+- “What weapon should I use as a White Mage?” Then “Why that one?”, “How do I get it?” and “What’s next?”.
+- “What does the WHM gear guide recommend at level 51?” Then “And for resting?”, “What about melee?” and “What about rings at my level?”. Asking about another level does not change your profile.
+
+- “What’s my job level for Black Mage?” Then “And as a subjob?” The first question reads your trained level. Support uses the active value shown in your job combination.
+- “What do I have in my main hand?” Then “Can I upgrade it?” and “What about my Black Mage?” A job comparison uses the trained level. The profile only shows one active equipment set.
+- “Where can I fish Moat Carp near San d’Oria?” Then “How do I get there from Northern San d’Oria?”
+- “Tell me about the lore of San d’Oria.” Then “Tell me more.”
+
+Say “New question” to clear the conversation context. Short follow-ups use recent turns. After three minutes of inactivity, name the subject again. A chat history entry does not restore a live conversation.
+
+## Search
+
+Open **Knowledge base** and type the name of an item, monster, zone or quest. Use the arrow keys to select a result and press Enter. Open a related item or a map link for more details. **Ask Eleven Companion** starts a question about the selected entry.
+
+In **Quests & missions**, look up a title such as “Smash the Orcish Scouts”, a nation or a mission number. Check the starting NPC, requirements, walkthrough, rewards and the previous or next mission. Not every guide contains every field. Your nation rank narrows down the list. Tell Eleven Companion the last mission you completed if you want to continue a storyline.
+
+For White Mage equipment, the bundled Classic FFXI community guide supplies suggested items and strategies. Eleven Companion checks the local Horizon wiki for the slot, level, effects and eligible jobs. An entry with unknown job eligibility is a possibility to check before buying. The guide includes out-of-era material, so missing Horizon items are excluded from recommendations. You can also ask about a named item or a specific set, such as “What stats should I prioritize for healing as a WHM?”.
+
+## Reading answers
+
+The spoken answer is usually one to three sentences. Routes and detailed steps may take longer. Use **Show more** to expand the details or **Copy** to copy the reply. The source links let you verify each entry.
+
+- HorizonXI guides and public item data take precedence over general Final Fantasy XI pages.
+- Base game information may differ on Horizon. Forum suggestions can be incomplete or out of date.
+- An item can meet your level requirement while its job restrictions are unknown. Check the warning before buying gear. The app does not infer a job restriction from a missing field.
+
+When a source is missing, try the exact in-game name. **Update wiki** refreshes your local knowledge if the source has changed.
+
+## Maps and pins
+
+Ask “How do I get from Northern San d’Oria to Selbina?” Eleven Companion uses documented exits for a walking route. If you have not said where you are, reply with the zone you are starting from. The route does not assume access to special transport or locked shortcuts.
+
+Stay in the conversation while Eleven Companion prepares the destination. Click **Open in Atlas** or an individual step to view the exit square. **Destination** returns you to the current target. If several floors match, choose a map. When only the zone is known, there may be no exact marker.
+
+In **Atlas**, open **Interactive map**. Search by map name, number, monster or NPC. Pan by dragging and zoom with the mouse wheel. Open **Layers** to filter markers and display the grid. Follow an exit to the next map. **Expand** increases the map area and Escape restores the normal view.
+
+Interactive maps use the public HorizonXI wiki map catalog. The first view may take time because the provider limits downloads. Previously viewed images are cached locally. Some layers have limited coverage.
+
+For a personal marker, choose **Local maps & pins**, open a zone, select **Add pin** and click the map. Give the pin a label, add an optional note and choose **Save**. Use **Edit** or **Delete** to manage it. In Settings, **Export pins** saves a copy and **Import pins…** reads a saved file. Treat pin labels and notes as personal information.
+
+## Character
+
+**Refresh** requests the latest public profile. The profile is normally cached for five minutes. If the site is unavailable, the last known profile may be shown with an offline warning. Check your character name if nothing appears.
+
+The character sheet includes your portrait when available, equipment, jobs, crafts and public bazaar. Click an equipped item for details. Try “What about my second ring?” after asking about both rings.
+
+Eleven Companion compares the active job and level with the item's requirements. An upgrade can trade one bonus for another. Compare the full stats in chat. The level shown beside an item is its minimum level. A future option is not a recommendation to wait until that level.
+
+Skill levels and your gil balance are local entries saved per character. Enter zero for a known zero. Clear an entry to mark it unknown. The app does not automatically read a private inventory, wallet or mission log.
+
+## Prices
+
+To enable Auction House prices, follow **Get a free token** in Settings and save your **PSXI token**. Leave it empty to disable price lookups. Never share a token in chat or screenshots.
+
+Ask “How much is a stack of Moat Carp?” Check whether the quoted figure is for a single item or a stack. A median sale price is a reference, not a live offer. Public bazaar offers may change while you are travelling. A saved gil balance is only as current as your last entry.
+
+## Discord and sound
+
+Use the same key for **Push to Mute** in Discord and push-to-talk in Eleven Companion. This keeps your question out of the call. If other voices lower the volume, check Discord attenuation and Windows Sound > Communications.
+
+For Bluetooth, select **Use communications device (Bluetooth)** under **Audio output**. If the microphone cuts off the first word, wait briefly after pressing the key or try a wired microphone. The optional mic pre-roll setting in the configuration keeps the microphone open between presses.
+
+Under **Voice & replies**, choose **Piper** and open **Piper voice** to see US English models and their quality levels. LibriTTS High and LibriTTS R Medium each have 904 speakers. Use **Speaker** to jump to an ID, or use the arrows to step through the list. The US English catalog includes speakers with different accents.
+
+Choose **Preview** to compare samples at your current speed and volume. **Download & preview** installs a model once for all its speakers. Select **Use** followed by the voice name to save both the model and speaker. Previewing leaves your current voice unchanged. A previously saved UK voice stays active until you select a US voice.
+
+**Kokoro** also offers four US English voices in one download. Set **Speaking speed** to 1.00× to hear the original pace.
+
+Adjust **Voice volume** and **Speaking speed** under **Voice & replies**. **Lower game volume while Eleven Companion speaks** is optional. Speech expands job abbreviations and reads map coordinates aloud without changing their spelling on screen.
+
+Use **Reply length** to choose how much of a generated answer Eleven Companion reads aloud. To see the words as you speak, turn on **Live transcript while speaking**. Choose **Vocabulary corrections** to fix recurring mistakes. Enter one correction per line, such as `moat car = Moat Carp`.
+
+## AI model
+
+Ollama runs the selected chat model locally. Open **Settings** to see available models. The **Normal (8B)** and **Detailed (14B)** shortcuts select preset models. Use **Add a model** to enter another Ollama model name and choose **Download**. A large model may compete with the game for video memory.
+
+For questions that need several lookups, enable **AI understanding for natural questions and tool use** and choose a model with tool support such as qwen3:8b. Eleven Companion can check your character, the knowledge graph and the wiki.
+
+Select a different active model before using **Remove selected model…**. Removing a model requires another download to use it again. Changing the chat model leaves the wiki in place. Changing the embedding model may require a new index.
+
+## Updating the wiki
+
+The wiki downloads on first use and checks for updates in the background. **Update wiki** starts a manual refresh. Leave Eleven Companion running until indexing completes. A normal code update or application restart reuses the saved wiki. **Clear cache** removes cached answers. It does not erase the downloaded wiki.
+
+The **Knowledge graph** links items, enemies, zones, recipes and quests. It builds in the background using saved pages. If Diagnostics reports an error, choose **Rebuild** in Settings. You can keep using the wiki while it runs.
+
+## Troubleshooting
+
+- If no audio is recorded, check Windows microphone permission, the input device and the push-to-talk key. When the game runs elevated, use the matching Eleven Companion admin shortcut.
+- If Eleven Companion is silent, check the selected output and voice volume. Typed questions are silent unless reading aloud is enabled.
+- If Ollama is offline, start Ollama and confirm the selected model is installed. Profile lookups and many indexed answers work independently.
+- If the Atlas cannot load a map, try **Local maps & pins** or retry after the provider's delay.
+- For a reproducible problem, run **Quick check** in **Diagnostics**. The **Full check** also exercises audio and may play sounds. Review the report before using **Copy report**.
+
+## Privacy
+
+Speech recognition, text generation and voice synthesis run on your PC. Eleven Companion does not read the game process, packets or client memory. It does not require game credentials.
+
+The app may contact public services for wiki updates, maps, character and item lookups, market prices, model downloads and web searches. Eleven Companion asks before sending search terms to a web provider. Answer Yes within 30 seconds to continue or No to decline. The prompt expires if you leave it unanswered. Keep private details out of questions.
+
+Conversation history, settings, manual entries and logs are stored locally. **Clear history** clears the chat list. It does not remove diagnostic logs, settings or character notes. The PSXI token stays in the local secrets file and is used only for the price service.
+
+## Shortcuts and settings
+
+- Hold the configured hotkey to speak. Release to ask. Press again to interrupt.
+- Use **Pause** to stop listening and release model resources. Choose **Resume** to continue.
+- In Settings, change the hotkey, microphone, output device and **Reply length**. Settings marked for restart apply on the next launch.
+- **Always on top** keeps the window visible during play. **Start with Windows** launches the app at login.
+- Closing the window may leave Eleven Companion in the tray. Choose Quit from the tray before starting another build.

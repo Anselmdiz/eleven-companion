@@ -1,0 +1,25 @@
+# Eleven Companion HorizonXI settings. Relative paths are relative to this file.
+hotkey = "scroll_lock"
+llm_model = "qwen3:8b"
+embed_model = "nomic-embed-text"
+whisper_model = "small"
+whisper_device = "auto"
+voice_en = "en_GB-alan-medium"
+# false: the microphone opens only while the key is held. true: always open, keeps 0.5 s before the press.
+mic_preroll = false
+ollama_url = "http://localhost:11434"
+# How long Ollama keeps the models loaded after a call (-1 = always; Pause unloads them).
+ollama_keep_alive = -1
+data_dir = "data"
+log_dir = "logs"
+web_timeout_s = 8
+price_timeout_s = 3
+hard_cap_s = 15
+wiki_refresh_hours = 24
+ui_port = 8765
+# Wiki-or-web gate: best passage cosine (nomic-embed-text). Re-tune when embed_model changes
+# (run eval/run_eval.py: it prints the on-topic / off-topic relevance gap).
+relevance_min = 0.60
+# Your HorizonXI character name: Eleven Companion reads its public profile (jobs, levels, gear) to fit
+# advice to you and to answer "what level am I". Empty or absent: no player context.
+# character_name = ""

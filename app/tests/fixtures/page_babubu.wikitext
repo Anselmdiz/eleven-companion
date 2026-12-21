@@ -1,0 +1,21 @@
+{{NPC|nd
+| image = Babubu.png
+| name = Babubu
+| gender = Female
+| race = Tarutaru
+| job = 
+| affiliation = Windurst
+| occupation = 
+| type = Guild Merchant
+| type add = [[Fishing]]
+| location = {{Location|Port Windurst|C-8}}
+| location add = [[Fishermen's Guild (Windurst)]]
+| starts missions = 
+| starts quests = 
+| involved in missions = 
+| involved in quests = 
+| notes = {{Guild Opening Times|fishing|windurst}}
+| historicalbackground = 
+}}
+
+{{:Fishermen's Guild (Windurst)/Guild Shop}}

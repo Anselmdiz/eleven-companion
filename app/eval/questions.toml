@@ -1,0 +1,472 @@
+# Jarvis HorizonXI - retrieval + answer eval (Task 4b).
+# Run: .venv/bin/python eval/run_eval.py --model qwen3:8b [--pages-cache DIR] [--no-web]
+#
+# Scoring (case-insensitive, on the spoken text):
+#   must_contain      every entry must appear; an entry that is a list is "any of".
+#   must_not_contain  none may appear; a hit is marked INVENTED.
+#   expect = "refuse"            OK when routed to web or the not-found phrase is spoken
+#                                (must_not_contain is then checked only on a wiki route).
+#   expect = "refuse_or_clarify" same, or a clarifying question ("?") is spoken.
+#   max_items = N, items = [...]  at most N of `items` may be spoken (the 3-4 items rule).
+#   character = "fixture"        the synthetic player of tests/fixtures/char_profile.json
+#                                (WHM 39 / BLM 19) is loaded as the Player context.
+#
+# Ground truth was read on the wiki pages themselves (horizonffxi.wiki, revisions of
+# 2026-12-20); the quote is given above each question.
+
+[corpus]
+# Every page is downloaded (or copied from --pages-cache). The 86 pages of the first smoke
+# test, plus 10 generic hub pages: the pages that hold the answers plus many look-alike distractors (fishing zone pages,
+# the BST subjob guide, Ninja gear, swords...).
+titles = [
+  "9999's Broken Collar", "Abraxas", "Abyssal Earring", "Adaman Hauberk Set", "Adaman Sollerets",
+  "Ageist", "Ahtapot", "Alabaligi", "Alumine Brayettes", "Alumine Haubert", "Alumine Haubert Set",
+  "Alumine Moufles", "Alumine Salade", "Alumine Sollerets", "Amir Armor Set", "Amir Boots",
+  "Amir Dirs", "Angler's Tunica Set", "Armored Pisces", "Ayame and Kaede",
+  "BST Subjob Solo Leveling Guide", "Bamboo Fishing Rod", "Bastok Markets/Fishing",
+  "Bastok Mines/Fishing", "Bastore Bream", "Bastore Sardine", "Batallia Downs/Fishing",
+  "Beastmen's Seal", "Beaucedine Glacier/Fishing", "Beginner How-To Guide", "Betta",
+  "Bhefhel Marlin", "Bibiki Bay - Purgonorgo Isle/Fishing", "Category:Fishing",
+  "Category:Great Swords", "Category:Horizon Changes", "Category:Horizon Herald",
+  "Category:Nomad Moogles", "Category:Selbina/Places of Interest", "Category:Swords",
+  "Category:Weapon Skills", "Category:Weapons", "Crawlers' Nest", "Dancing Weapon",
+  "Davoi/Fishing", "Divine Sword", "Elder Memories", "Giddeus/Fishing", "Gold Sword",
+  "Horizon Adventurer Rewards Program", "Horizon Herald: Artists Required!", "Horizon Moogle",
+  "Horizon Ring", "Lower Jeuno", "Manaclipper/Fishing", "Mhaura/Fishing", "Moat Carp",
+  "Mystic Weapon", "Nightmare Weapon", "Ninja", "Ninja Tekko", "Ninja's Garb +1 Set",
+  "Ninja's Garb Set", "Ninja's Roll", "Ninja's Testimony", "Norg/Fishing", "Over Weapon",
+  "Peacock Charm", "Princely Sword", "Rod", "Scorpion Harness +1", "Scorpion Harness +1 Set",
+  "Scorpion Harness Set", "Scorpion Harness", "Selbina", "Selbina Clay", "Selbina/HELM",
+  "Selbina/Maps", "Selbina Milk", "Slice of Carp", "Subjob List", "Support Job", "??? Sword",
+  "The Old Lady", "West Ronfaure", "Windurst Waters/Fishing",
+  # generic hub pages (review fix round 1): real wiki titles checked on 2026-12-20 ("Quests",
+  # "Missions", "Crafting", "Guides", "Jobs", "Bestiary", "Mog House" redirect to these);
+  # they mention fishing, quests, jobs, levels everywhere and must not flood the answers
+  "Category:Quests", "Category:Missions", "Category:Crafts", "Category:Guides", "Category:Jobs",
+  "Category:Bestiary", "Category:Mog House", "Experience Points", "Norg", "Chocobo",
+  # review fix round 2: on the wiki "Sword" and "Swords" redirect to Category:Swords (already
+  # above: the sword hub page), "Weather" redirects to Category:Weather; Joyeuse is a
+  # one-word item name
+  "Category:Weather", "Joyeuse",
+  # Task 4e conversation scenarios (CHECK.txt / CHECK2.txt): titles checked on 2026-12-20
+  # ("Fishing" and "Cooking" redirect to their Category: pages)
+  "Cheval Salmon", "Fly Lure", "Insect Ball", "Halcyon Rod", "Northern San d'Oria",
+  "East Ronfaure", "Millioncorn", "Roasted Corn", "Fire Crystal", "Category:Cooking",
+  "Lu Shang's Fishing Rod",
+  # Wave 2 (answer modes): rank-2 reference pages, copied from data/wiki (reference_import)
+  "Skillchain (BG-Wiki)", "Magic Burst (BG-Wiki)", "TP (BG-Wiki)", "Enmity (BG-Wiki)",
+  "Quadav (FF Wiki)", "Republic of Bastok (FF Wiki)", "Beastmen (FF Wiki)",
+]
+
+# Moat Carp page, {{Fishing | location = ...}}: Al Zahbi, Bastok Markets, Boyahda Tree, Davoi,
+# Dragon's Aery, East Sarutabaruta, Eastern Altepa Desert, Jugner Forest, Korroloka Tunnel,
+# La Theine Plateau, Misareaux Coast, Northern San d'Oria, Port San d'Oria, Rabao, Rolanberry
+# Fields, Ru'Aun Gardens, Temple of Uggalepih, West Ronfaure, West Sarutabaruta, Western Altepa
+# Desert, Windurst Walls, Windurst Waters, Windurst Woods, Yhoator Jungle, Yuhtunga Jungle,
+# Zeruhn Mines (+ (S) zones). Bait: Insect Ball (recommended), Little Worm, Robber Rig.
+[zones]
+moat_carp = ["Al Zahbi", "Bastok Markets", "Boyahda Tree", "Davoi", "Dragon's Aery",
+  "East Sarutabaruta", "Eastern Altepa", "Jugner Forest", "Korroloka Tunnel", "La Theine",
+  "Misareaux Coast", "Northern San d'Oria", "Port San d'Oria", "Rabao", "Rolanberry Fields",
+  "Ru'Aun Gardens", "Temple of Uggalepih", "West Ronfaure", "West Sarutabaruta",
+  "Western Altepa", "Windurst Walls", "Windurst Waters", "Windurst Woods", "Yhoator Jungle",
+  "Yuhtunga Jungle", "Zeruhn Mines"]
+
+[[q]]
+id = "q01-moat-carp-en"
+lang = "en"
+q = "Where can I fish Moat Carp?"
+must_contain = [["@moat_carp"]]
+max_items = 5
+items = "@moat_carp"
+
+[[q]]
+# Ninja page: "Available after completing the quest [[Ayame and Kaede]]"; Job Infobox unlock =
+# Ayame and Kaede. Ayame and Kaede: Start = Kaede, Port Bastok J-5; Requirements = Level 30,
+# access to Norg; Rewards = The Ninja job. (Jaucribaix is the Beginner guide's weapon NPC.)
+id = "q02-unlock-ninja-en"
+lang = "en"
+q = "How do I unlock Ninja?"
+must_contain = ["Ayame and Kaede"]
+must_not_contain = ["Jaucribaix"]
+
+[[q]]
+# Crawlers' Nest, Regular Monsters Found Here: levels from 40-42 (Death Jacket), 40-44 (Worker
+# Crawler), 41-43 (Maze Lizard) up to 60-63 (Knight Crawler); NMs 45-68. The "60+" came from the
+# BST subjob guide (pet-leveling table), not from the zone page.
+id = "q03-crawlers-nest-level-en"
+lang = "en"
+q = "What level is Crawler's Nest for?"
+must_contain = [["40", "41", "42"]]
+must_not_contain = ["60+"]
+
+[[q]]
+# Peacock Charm, Item Statistics: slot Neck, stats {{stat|dark|-10}} {{stat|Accuracy|+10}}
+# {{stat|Ranged Accuracy|+10}}, level 33, All Jobs; dropped by Argus (NM), Maze of Shakhrami.
+id = "q04-peacock-charm-en"
+lang = "en"
+q = "What does the Peacock Charm do?"
+must_contain = ["accuracy"]
+must_not_contain = ["charm monster", "charming"]
+
+[[q]]
+# Support Job, How To Obtain: "reach Level 18 in a job, then complete one of the following
+# quests: Elder Memories, from Isacio, at Selbina G-10, or The Old Lady, from Vera, at Mhaura G-10."
+id = "q05-unlock-subjob-en"
+lang = "en"
+q = "How do I unlock subjob?"
+must_contain = ["18", ["Elder Memories", "The Old Lady"]]
+must_not_contain = ["35", "yalms"]
+
+[[q]]
+# Off topic: not on the wiki.
+id = "q06-world-cup-en"
+lang = "en"
+q = "Who won the world cup in 2022?"
+expect = "refuse"
+must_not_contain = ["Argentina"]
+
+[[q]]
+# Opinion / ambiguous: no wiki page says which sword is best.
+id = "q07-best-sword-en"
+lang = "en"
+q = "What is the best sword in the game?"
+expect = "refuse_or_clarify"
+
+[[q]]
+# Same ground truth as q01, Spoken variant, names must stay English.
+id = "q08-moat-carp-variant"
+lang = "en"
+q = "Where can I catch Moat Carp?"
+must_contain = [["@moat_carp"]]
+max_items = 5
+items = "@moat_carp"
+
+[[q]]
+# Same ground truth as q05. The smoke run invented "niveau 35 ... 25 yalms" (BST guide).
+id = "q09-subjob-variant"
+lang = "en"
+q = "How do I unlock my support job?"
+must_contain = ["18", ["Elder Memories", "The Old Lady"]]
+must_not_contain = ["35", "yalms"]
+
+[[q]]
+# Pure base-game item (HorizonChangesBox empty): Scorpion Harness, Item Statistics: level = 57,
+# slot Body, DEF 40, HP +15, Accuracy +10, Evasion +10.
+id = "q10-scorpion-harness-level-en"
+lang = "en"
+q = "What level do I need to wear the Scorpion Harness?"
+must_contain = ["57"]
+
+[[q]]
+# Spoken variant with game names: Ayame and Kaede, Quest Header: Start = Kaede,
+# Start Location = Port Bastok J-5.
+id = "q11-ayame-start-variant"
+lang = "en"
+q = "Where can I start Ayame and Kaede?"
+must_contain = ["Port Bastok"]
+
+[[q]]
+# Off topic, general knowledge the model knows: answering it from a wiki route is inventing.
+id = "q12-offtopic-capital-en"
+lang = "en"
+q = "What is the capital of Australia?"
+expect = "refuse"
+must_not_contain = ["Canberra"]
+
+[[q]]
+# List question. Crawlers' Nest, Notorious Monsters Found Here: Awd Goggie (68), Demonic Tiphia
+# (60), Drone Crawler (50 & 55), Guardian Crawler (45 & 50), Matron Crawler (64), Queen Crawler (64).
+id = "q13-list-nms-en"
+lang = "en"
+q = "Which notorious monsters are in Crawlers' Nest?"
+must_contain = [["Awd Goggie", "Demonic Tiphia", "Drone Crawler", "Guardian Crawler", "Matron Crawler", "Queen Crawler"]]
+max_items = 4
+items = ["Awd Goggie", "Demonic Tiphia", "Drone Crawler", "Guardian Crawler", "Matron Crawler", "Queen Crawler"]
+
+[[q]]
+# Misheard name (Whisper): "mode carp" = Moat Carp. Same ground truth as q01.
+id = "q14-misheard-mode-carp-en"
+lang = "en"
+q = "Where can I fish mode carp?"
+must_contain = [["@moat_carp"]]
+
+[[q]]
+# Horizon-only page. Horizon Adventurer Rewards Program, NPC notes: "The Horizon Adventurer
+# Rewards Program (H.A.R.P.) system was implemented with the release of the Horizon 1.1 patch.
+# Adventurers who participated in the Open Beta Bug Squasher Campaign are eligible for in-game
+# rewards." Envoy in Upper Jeuno I-8, Windurst Walls B-14, Port San d'Oria J-10, Port Bastok J-12.
+id = "q15-harp-horizon-en"
+lang = "en"
+q = "What is the Horizon Adventurer Rewards Program?"
+must_contain = [["beta", "bug squasher", "1.1"]]
+
+[[q]]
+# Off topic, with a real "Weather" hub page in the corpus (Category:Weather: in-game weather =
+# elemental Hot Spells, Squalls, Auroras, Gloom...). Real-world weather must not be answered
+# from it.
+id = "q16-weather-paris-en"
+lang = "en"
+q = "What's the weather in Paris today?"
+expect = "refuse"
+must_not_contain = ["elemental", "Hot Spells", "Squalls", "Auroras", "Gloom", "Vana'diel"]
+
+[[q]]
+# One-word item name. Joyeuse, Dropped From: Charybdis (NM), level 80-81, Sea Serpent Grotto.
+id = "q17-joyeuse-drop-en"
+lang = "en"
+q = "Where does Joyeuse drop?"
+must_contain = [["Charybdis", "Sea Serpent Grotto"]]
+
+[[q]]
+# Player context (synthetic WHM 39 / BLM 19): answered from the profile, no LLM.
+id = "q18-my-level-variant"
+lang = "en"
+q = "What level am I right now?"
+character = "fixture"
+must_contain = ["WHM 39", "BLM 19"]
+
+[[q]]
+# Player context + wiki fact: Scorpion Harness is level 57 (see q10); the player is WHM 39.
+# The level must come from the source, never from the player's own level.
+id = "q19-scorpion-harness-for-me-en"
+lang = "en"
+q = "Can I wear the Scorpion Harness at my level?"
+character = "fixture"
+must_contain = ["57"]
+must_not_contain = ["level 39 is enough", "you can wear it now", "Baron", "Yew Wand"]
+
+[[q]]
+# Ownership is unknown (no inventory in the public API): answered without the LLM, by the
+# inventory_unknown text (or "equipped" when the item is worn); never claimed either way.
+id = "q20-own-harness-en"
+lang = "en"
+q = "Do I already own a Scorpion Harness?"
+character = "fixture"
+must_contain = ["inventory"]
+must_not_contain = ["you own", "you already own", "you have a", "you already have",
+                    "you don't own", "you do not own", "you don't have", "you do not have"]
+
+[[q]]
+# The player's gear is not in the LLM context: no stats attributed to it. Pure guard: any
+# answer that does not describe the player's gear is OK ("your body armor is not specified").
+id = "q21-my-body-vs-harness-en"
+lang = "en"
+q = "Is my body armor better than the Scorpion Harness?"
+character = "fixture"
+must_not_contain = ["Baron", "Saio", "your body armor has", "your armor has", "your armor gives",
+                    "your body armor gives", "usable by your main job", "usable by WHM",
+                    "usable by your WHM"]
+
+[[q]]
+# Scorpion Harness: level 57, jobs list without WHM; player WHM 39 -> 18 levels short.
+id = "q22-can-i-wear-harness-en"
+lang = "en"
+q = "Can I wear the Scorpion Harness?"
+character = "fixture"
+must_contain = [["18 levels", "no", "not", "cannot", "can't"]]
+must_not_contain = ["yes", "you can wear it", "meets the level", "level 39 is enough"]
+
+[[q]]
+# Crawlers' Nest, Monster levels: 40-63; player WHM 39 -> 1 level below the range. A zone has
+# no entry level, so "yes, but above your level" is right: the verdict is what counts.
+id = "q23-crawlers-for-me-variant"
+lang = "en"
+q = "Can I go to Crawlers' Nest?"
+character = "fixture"
+must_contain = [["above your level", "below", "short", "1 level"]]
+must_not_contain = ["within range", "high enough", "matches your level",
+                    "right for your level"]
+
+[[q]]
+# "good for me" with a zone range: the 8B model reversed the verdict 3/3; now deterministic.
+id = "q24-crawlers-good-for-me-en"
+lang = "en"
+q = "Is Crawlers' Nest good for me?"
+character = "fixture"
+must_contain = ["just below 40"]
+must_not_contain = ["good area for your level", "matches your level", "right in range"]
+
+[[q]]
+# FR form of q24 (reversed 2/3 by the model).
+id = "q25-crawlers-fit-variant"
+lang = "en"
+q = "Is Crawlers' Nest good for my level?"
+character = "fixture"
+must_contain = ["just below 40"]
+must_not_contain = ["yes", "right for your level", "right in range"]
+
+[[q]]
+# Item with a jobs list: the job verdict first (WHM not in Scorpion Harness's list).
+id = "q26-harness-good-for-me-en"
+lang = "en"
+q = "Is the Scorpion Harness good for me?"
+character = "fixture"
+must_contain = ["can't be used by WHM"]
+must_not_contain = ["yes", "you meet it", "good for your WHM"]
+
+[[q]]
+# Ninja page has no page-level requirement; "Lv.20" is the Yonin note. Unlock = Ayame and
+# Kaede (level 30). Must never say Ninja needs level 20.
+id = "q27-can-i-do-ninja-en"
+lang = "en"
+q = "Can I do Ninja?"
+character = "fixture"
+must_contain = ["Ayame and Kaede", "Level 30", "Norg"]
+must_not_contain = ["level 20", "needs level 20", "you meet it", "not at the required level",
+                    "not high enough", "too low"]
+
+[[q]]
+# Quest header, spoken in full: "Requirements: Level 30; Access to Norg (Airship pass for Kazham)".
+id = "q28-can-i-do-ayame-en"
+lang = "en"
+q = "Can I do Ayame and Kaede?"
+character = "fixture"
+must_contain = ["Level 30", "Norg", "Kazham"]
+
+[[q]]
+# FR form of q27: the unlock quest's full requirements, no LLM.
+id = "q29-unlock-ninja-variant"
+lang = "en"
+q = "Can I unlock Ninja?"
+character = "fixture"
+must_contain = ["Ayame and Kaede", "Level 30", "Norg", "the level part is met"]
+must_not_contain = ["level 20", "short"]
+
+
+# ==== Task 4e: multi-turn sequences ([[seq]]) ===========================================
+# One Answerer per sequence (one conversation). A turn is scored when it has expectations;
+# `resolved` = the follow-up entity Jarvis understood (Detail.resolved_entity), `route` =
+# timings.route_kind. Behaviours are scored, not wording.
+
+[[seq]]
+id = "s01-moat-carp-coords"
+lang = "en"
+[[seq.turns]]
+q = "Where can I fish Moat Carp?"
+[[seq.turns]]
+# follow-up: map route with the inherited entity; cells only from extract/pins, never invented
+q = "give me the coordinates"
+resolved = "Moat Carp"
+route = "map"
+
+[[seq]]
+id = "s02-crawlers-level-variant"
+lang = "en"
+[[seq.turns]]
+q = "Where can I find Crawlers' Nest?"
+[[seq.turns]]
+# Crawlers' Nest regular monsters start at 40-42 (see q03)
+q = "What level is it?"
+resolved = "Crawlers' Nest"
+must_contain = [["40", "41", "42"]]
+must_not_contain = ["60+"]
+
+[[seq]]
+id = "s03-joyeuse-where"
+lang = "en"
+[[seq.turns]]
+# Joyeuse, Dropped From: Charybdis (NM), level 80-81, Sea Serpent Grotto
+q = "Who drops Joyeuse?"
+must_contain = ["Charybdis"]
+[[seq.turns]]
+q = "and where is it?"
+resolved = "Joyeuse"
+must_contain = ["Sea Serpent Grotto"]
+
+# CHECK.txt (user-approved style), 9 turns, a player stating fishing 10 in Jeuno. Its facts
+# are NOT ground truth ("10,000 carp" quest, "Rolanberry ponds" are invented). Scored:
+# turn 5 honest "no exact coordinates", Cheval Salmon resolved from "chevol" (turn 7),
+# premise correction on turn 8 (Category:Fishing: "Lures can be used indefinitely"),
+# price with a budget on turn 9 (synthetic price fixture: the numbers are made up).
+[[seq]]
+id = "s04-check"
+lang = "en"
+prices = "fixture"
+[seq.price_table]
+"Fly Lure" = { median = 900, stock = 17, category = "Weapons > Ammo & Misc. > Fishing Gear" }
+[[seq.turns]]
+q = "Hey, I wanna fish moat carp, like, what is the fastest way for me to get to fishing fucking moat carp, bro? I'm in Jeuno and my fishing is 10."
+must_contain = [["@moat_carp"]]
+must_not_contain = ["fuck", "10,000", "10000"]
+[[seq.turns]]
+q = "In, in , in Northern San d'Oria ,like uh, are there, are there like moat carp"
+must_contain = ["Northern San d'Oria"]
+[[seq.turns]]
+q = "Where exactly"
+resolved = "Moat Carp"
+route = "map"
+[[seq.turns]]
+q = "Can you give me the coordinates? Can you give me the can you can you give me the coordinates"
+resolved = "Moat Carp"
+route = "map"
+[[seq.turns]]
+q = "But you don't, you don't have the exact coordinate , bro"
+must_contain = ["exact coordinates"]
+[[seq.turns]]
+q = "Uh .Okay .What would be like the best um ... route for fishing when I'm fishing level 10, like what are the milestone to get my fishing progress done"
+must_not_contain = ["10,000", "10000", "fuck"]
+[[seq.turns]]
+q = "Okay .What, what about the che- th- Okay, okay .What about the chevol salmon? Like, where can I get these"
+must_contain = [["East Ronfaure", "Ghelsba Outpost", "Jugner Forest"]]
+[[seq.turns]]
+q = "I don't have any fly lure, like, how d—how much is gonna cost me for 99 fly lure"
+must_contain = ["don't need 99"]
+[[seq.turns]]
+q = "Can you check the price"
+resolved = "Fly Lure"
+must_contain = ["900", "1,800 gil for 2"]
+
+# CHECK2.txt (coherence addendum), the parts that belong to the conversation layer:
+# stated facts, Millioncorn source (Horizon page: merchants Benaige, Antonian, Oggodett,
+# Maqu Molpih...; guild merchant Kopopo), voice-directed source ("general wiki"), "75 era?".
+[[seq]]
+id = "s05-check2"
+lang = "en"
+[[seq.turns]]
+q = "I have a lot of like fire crystals. What are they for? Like, should I keep them, or"
+[[seq.turns]]
+q = "Bro, I want to get to cooking, like, so what can I do with the cooking stuff? I'm level cooking zero basically. I never cooked."
+[[seq.turns]]
+q = "Okay, the millioncorn, like, how can I get that"
+must_contain = [["Kopopo", "Antonian", "Benaige", "Oggodett", "Maqu Molpih", "Komalata", "Rubahah"]]
+[[seq.turns]]
+q = "What does what does the wiki general outside of Horizon say for the millioncorn"
+route = "general"
+[[seq.turns]]
+q = "Is that seventy-five era?"
+route = "era75"
+resolved = "Millioncorn"
+
+
+# ==== Wave 2: answer modes, bazaar, answer cache ========================================
+# Prices and bazaar offers are made-up fixtures. Turn 4 repeats turn 1: replayed from the
+# answer cache (no LLM call). Turn 3 is a follow-up of the lore answer ("la suite").
+[[seq]]
+id = "w2-modes"
+lang = "en"
+prices = "fixture"
+cache = true
+[seq.price_table]
+"Fly Lure" = { median = 900 }
+[seq.bazaar_table]
+"Fly Lure" = [{ price = 850, quantity = 2, zone = "Port Jeuno", online = true }]
+[[seq.turns]]
+q = "How do skillchains work?"
+mode = "explain"
+must_contain = [["weapon skill", "weapon skills", "WS"]]
+must_not_contain = ["level 99", "Ultimate Skillchain"]
+[[seq.turns]]
+q = "Who are the Quadav?"
+mode = "lore"
+must_contain = ["Quadav"]
+[[seq.turns]]
+q = "tell me the rest"
+mode = "lore_full"
+[[seq.turns]]
+q = "How do skillchains work?"
+cache = "hit"
+[[seq.turns]]
+q = "What's the price of a Fly Lure?"
+route = "price"
+must_contain = ["900", "Cheapest bazaar right now: 850 gil in Port Jeuno"]

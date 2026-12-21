@@ -1,0 +1,127 @@
+{{Item Sections}}<section begin="Item Image"/>{{Item Image|Moat carp.jpg}}<section end="Item Image"/>
+==Statistics==
+{{Item Statistics
+| type = Fish
+| icon id = 4401
+| description = This freshwater fish is found in<br>lakes and marshes all over Vana'diel.
+| stackable = 12
+| size = Small
+| habitat = Freshwater
+| food duration = 5 minutes
+| food effects =
+*{{Effect|Positive|Dexterity|+2}}
+*{{Effect|Negative|Mind|-4}}
+}}
+==Other Uses==
+{{Used In
+| guild points value = {{Guild Points Value|29.77|1280}}
+| guild test item = Fishing
+| guild test rank = Recruit
+| quest = The Competition
+| quest 2 = The Rivalry
+| quest 3 = Fisherman's Heart
+| miniquest = Vana'versary#Claret_Carp_.28W.29
+| miniquest display = Claret Carp (W)
+| miniquest descriptor = [[Records of Eminence]]
+| resale price = {{Resale Price|10}}
+| guild resale price = {{Guild Resale Price|15|guild=Fishing}}
+}}
+==Used in Recipes==
+{{rl|Slice of Carp|Cooking|17}}
+{{rl|Roast Carp|Cooking|19}}
+{{rl|Carp Sushi|Cooking|54}}
+==Obtained from Desynthesis==
+{{rl|Goblin Weel|Woodworking|22}}
+==How to Obtain==
+{{AH|Food|Fish}}
+===Guild Merchants===
+{| class="npc-table horizon-table table-sm sortable"
+! colspan="3" style="text-align: left; font-weight: normal"; |'''Price:''' {{Price|91|198}}
+|-
+!width="30%"| Name
+!width="35%"| Location
+!width="35%"| Type
+|-
+| [[Babubu]]
+| {{Location|Port Windurst|C-8}}
+| {{Merchant|Guild|Fishing|restocked = false}}
+|-
+| [[Graegham]]<br>[[Mendoline]]
+| {{Location|Selbina|H-9}}
+| {{Merchant|Guild|Fishermans'|restocked = false}}
+|- class="toau"
+| [[Wahnid]]
+| {{Location|Aht Urhgan Whitegate|H-11}}
+| {{Merchant|Guild|Fishing|hours = 1:00 - 18:00|restocked = false}}
+|-
+| [[Kopopo]]
+| {{Location|Windurst Waters|map = North|E-8}}
+| {{Merchant|Guild|Cooking|restocked = false}}
+|}
+
+===Fishing===
+{{Fishing
+| guild NPC = Panja-Nanja
+| guild comment =
+:"Ponds, moats, any freshwater and you're sure to find moat carps.
+:Try using [[Insect Ball|balls of insect paste]] as bait, mate."
+| skill cap = 11
+| size = Small
+| location =
+<ul>
+<li class="toau">[[Al Zahbi]]</li>
+<li>[[Bastok Markets]]</li>
+<li class="wotg">[[Bastok Markets (S)]]</li>
+<li>[[Boyahda Tree]]</li>
+<li>[[Davoi]]</li>
+<li>[[Dragon's Aery]]</li>
+<li>[[East Sarutabaruta]]</li>
+<li>[[Eastern Altepa Desert]]</li>
+<li>[[Jugner Forest]]</li>
+<li class="wotg">[[Jugner Forest (S)]]</li>
+<li>[[Korroloka Tunnel]]</li>
+<li>[[La Theine Plateau]]</li>
+<li class="wotg">[[La Vaule (S)]]</li>
+<li>[[Misareaux Coast]]</li>
+<li>[[Northern San d'Oria]]</li>
+<li>[[Port San d'Oria]]</li>
+<li>[[Rabao]]</li>
+<li class="soa">[[Rala Waterways]]</li>
+<li class="soa">[[Reisenjima]]</li>
+<li>[[Rolanberry Fields]]</li>
+<li class="wotg">[[Rolanberry Fields (S)]]</li>
+<li>[[Ru'Aun Gardens]]</li>
+<li>{{Location|Temple of Uggalepih|map=Map 3|I-8}}</li>
+<li class="wotg">[[Vunkerl Inlet (S)]]</li>
+<li>[[West Ronfaure]]</li>
+<li>[[West Sarutabaruta]]</li>
+<li class="wotg">[[West Sarutabaruta (S)]]</li>
+<li>[[Western Altepa Desert]]</li>
+<li>[[Windurst Walls]]</li>
+<li>[[Windurst Waters]]</li>
+<li class="wotg">[[Windurst Waters (S)]]</li>
+<li>[[Windurst Woods]]</li>
+<li>[[Yhoator Jungle]]</li>
+<li>[[Yuhtunga Jungle]]</li>
+<li>[[Zeruhn Mines]]</li>
+</ul>
+| bait =
+*[[Insect Ball]]{{Fishing/Recommended}}
+*[[Little Worm]]
+*[[Robber Rig]]
+| rods =
+*[[Carbon Fishing Rod]]
+*[[Ebisu Fishing Rod]]
+*[[Glass Fiber Fishing Rod]]
+*[[Halcyon Rod]]
+*[[Hume Fishing Rod]]!!
+*[[Lu Shang's Fishing Rod]]
+*[[Tarutaru Fishing Rod]]
+<br>
+&nbsp;&nbsp;''May Break:''
+*[[Bamboo Fishing Rod]]
+*[[Fastwater Fishing Rod]]
+*[[Willow Fishing Rod]]
+*[[Yew Fishing Rod]]
+| rank item = yes
+}}

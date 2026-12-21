@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="unknown" viewBox="0 0 24 24"><path d="M12 2 21 9 12 22 3 9Z M3 9h18M12 2 8 9l4 13 4-13Z"/></symbol>
+  <symbol id="WAR" viewBox="0 0 24 24"><path d="M4 20 18 2M8 5q6 1 11 8l-1 6q-3-7-13-9Z M3 18l4 3"/></symbol>
+  <symbol id="MNK" viewBox="0 0 24 24"><path d="M4 13V8a2 2 0 0 1 4 0v3-6a2 2 0 0 1 4 0v6-7a2 2 0 0 1 4 0v7-4a2 2 0 0 1 4 0v7l-4 5H8Z M4 11h8v3H9l2 3M8 22h8"/></symbol>
+  <symbol id="WHM" viewBox="0 0 24 24"><path d="M10 3h4v5h5v4h-5v7l-2 3-2-3v-7H5V8h5Z M2 6v6l5 4M22 6v6l-5 4"/></symbol>
+  <symbol id="BLM" viewBox="0 0 24 24"><path d="M6 14 11 4l9-2-5 5 3 7 M6 14Q-3 17 6 20q6 2 12 0 9-3 0-6Q12 16 6 14ZM8 11q4 2 9 0M3 3v4M1 5h4"/></symbol>
+  <symbol id="RDM" viewBox="0 0 24 24"><path d="M3 19 18 4l4-1-1 4L6 22M4 13l7 7M7 10 3 6V3l3 1 4 4M15 14l6 6M14 19l5-5"/></symbol>
+  <symbol id="THF" viewBox="0 0 24 24"><path d="M3 3q7 2 13 11l-3 3Q4 10 3 3Zm9 16 6-7m-3 4 5 5M14 8l7-5-4 8M4 21l4-5m-4-3 6 6"/></symbol>
+  <symbol id="PLD" viewBox="0 0 24 24"><path d="M12 2 21 5q0 12-9 17Q3 17 3 5ZM12 6v11M7 10h10"/></symbol>
+  <symbol id="DRK" viewBox="0 0 24 24"><path d="M16 3 8 22M4 12C3 3 10 1 20 5l1 4Q11 4 4 12Z"/></symbol>
+  <symbol id="BST" viewBox="0 0 24 24"><path d="M6 14Q12 4 18 14t-6 5q-11 5-6-5ZM6 7a2 3 0 1 0 4 0 2 3 0 1 0-4 0ZM14 7a2 3 0 1 0 4 0 2 3 0 1 0-4 0ZM2 9l1 3M22 9l-1 3"/></symbol>
+  <symbol id="BRD" viewBox="0 0 24 24"><path d="M9 17V6l12-3v12M9 10l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0ZM21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z"/></symbol>
+  <symbol id="RNG" viewBox="0 0 24 24"><path d="M3 21 21 3m-6 0h6v6M3 5q16 0 16 16L3 5ZM3 17l4 4"/></symbol>
+  <symbol id="SAM" viewBox="0 0 24 24"><path d="M3 4q8 11 18 0l-3 8H6ZM6 12 2 18l6 2 1-5h6l1 5 6-2-4-6M9 8l3-6 3 6M11 18h2"/></symbol>
+  <symbol id="NIN" viewBox="0 0 24 24"><path d="M12 3 15 9l7 3-7 3-3 7-3-7-7-3 7-3ZM10 12a2 2 0 1 1 4 0 2 2 0 1 1-4 0Z"/></symbol>
+  <symbol id="DRG" viewBox="0 0 24 24"><path d="M3 21 16 8m-7 3 4-6 9-3-3 9-6 4ZM7 13l4 4"/></symbol>
+  <symbol id="SMN" viewBox="0 0 24 24"><path d="M18 18A9 9 0 0 1 7 4q-3 13 11 14ZM15 2l2 5 5 2-5 2-2 4-2-4-5-2 5-2Z"/></symbol>
+  <symbol id="BLU" viewBox="0 0 24 24"><path d="M4 20 10 14M5 11l8 8M9 14Q18 12 21 2q2 11-9 15ZM4 8l2-5 2 5"/></symbol>
+  <symbol id="COR" viewBox="0 0 24 24"><path d="M5 4h14v16H5ZM12 7l4 5-4 5-4-5ZM2 7v10M22 7v10"/></symbol>
+  <symbol id="PUP" viewBox="0 0 24 24"><path d="M4 3 20 7M4 7l16-4M5 7 3 16M19 7l2 9M12 5v5M7 12l5-2 5 2v6l-5 4-5-4ZM10 15v1M14 15v1"/></symbol>
+  <symbol id="gil" viewBox="0 0 24 24"><path d="M3 8a9 4 0 1 0 18 0 9 4 0 1 0-18 0ZM3 8v8a9 4 0 0 0 18 0V8M3 12a9 4 0 0 0 18 0M9 8h6M8 12v3M16 16v3"/></symbol>
+</svg>

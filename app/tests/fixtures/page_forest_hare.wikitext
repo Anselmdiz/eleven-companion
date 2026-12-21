@@ -1,0 +1,41 @@
+{{Infobox Monster
+| image = ForestHare.jpg
+| image caption = Forest Hare
+| job = [[Warrior]]
+| family = Rabbits
+| crystal = Earth
+| weaknesses = {{element|Water}} {{element|Lightning}} {{element|Dark}}
+| resistances =  
+| immunities = 
+| absorbs = 
+| type = 
+| subtype = 
+| tier = 
+| title obtained = 
+}}
+{| class="mobs horizon-table table-xl"
+! Zone || Level || Drops || Steal || Spawns || Notes
+|-
+| [[East Ronfaure]]
+|align="center"| 1-6
+|
+*[[Hare Meat]] (up to x2) {{Hxi Drop Rate|asb=50/1000|0|0}}  
+*[[Rabbit Hide]] {{Hxi Drop Rate|asb=150/1000|0|0}}
+|
+*[[San d'Orian Carrot]]
+|align="center"| 86
+|align="center"| S, Sc<br>
+
+|- 
+| [[West Ronfaure]]
+|align="center"| 1-6
+|
+*[[Rabbit Hide]] (up to x2) {{Hxi Drop Rate|asb=150/1000|0|0}}
+|
+*[[San d'Orian Carrot]]
+|align="center"| 75
+|align="center"| S, Sc<br>
+|-
+! colspan="6"|
+{{Monster Notes}}
+|}

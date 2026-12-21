@@ -1,0 +1,21 @@
+# Final Fantasy Wiki pages (finalfantasy.fandom.com/wiki/<Title>) imported as rank 2, tag
+# "lore": FFXI world, nations, cities, beastmen tribes, factions and 75-era regions and zones.
+# Titles were checked on 2026-12-20 (disambiguation and missing pages replaced or removed).
+pages = [
+  # world
+  "Vana'diel", "Altana", "Promathia", "Crystal War", "Shadow Lord", "Zilart", "Beastmen",
+  # nations and cities
+  "Kingdom of San d'Oria", "Republic of Bastok", "Federation of Windurst",
+  "Grand Duchy of Jeuno", "Empire of Aht Urhgan", "Northern San d'Oria", "Bastok Mines",
+  "Windurst Waters", "Ru'Lude Gardens", "Tavnazia", "Norg (Final Fantasy XI)", "Selbina",
+  "Mhaura", "Kazham", "Rabao",
+  # races, beastmen tribes and factions
+  "Quadav", "Yagudo", "Orc", "Goblin", "Sahagin", "Mamool Ja", "Kuluu",
+  
+  # regions and 75-era zones
+  "Crawlers' Nest", "Qufim Island", "Gustaberg", "Sarutabaruta",
+  "Zulkheim", "Aragoneu", "Derfland", "La Theine Plateau", "Konschtat Highlands",
+  "Norvallen", "Fauregandi", "Vollbow", "Kolshushu", "Li'Telor", 
+  "Xarcabard", 
+  "Dynamis (Final Fantasy XI)",
+]

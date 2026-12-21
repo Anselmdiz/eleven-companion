@@ -1,0 +1,19 @@
+Skillchains combine weapon skills used in sequence.
+
+{| class="wikitable"
+! Second || First Property
+|-
+! Property !! Gravi<br>tation !! Fusion
+|-
+| BGCOLOR="#CEE0F2" | Fusion || {{x}} || BGCOLOR="#FFFFCC" | '''[[:Category:Light|Light]]'''
+|-
+| BGCOLOR="#CEE0F2" | Gravitation || {{Darkness}} Darkness || {{x}}
+|}
+
+{| class="wikitable"
+! Item !! Bonus !! Lv !! iLvl
+|-
+| BGCOLOR="#CEE0F2" | Errant Hpl. || +10% || 75 || 119
+|-
+| BGCOLOR="#CEE0F2" | Archmage's Gloves +3 || +20% || 99 || 119
+|}

@@ -1,0 +1,47 @@
+Treasure Hunter increases the chance of getting treasure from defeated monsters.
+
+{{Job Trait
+|desc=Increases chance of getting treasure.
+|type=Level
+|Insert Job Trait Level Template=
+tier: I
+jlevels: THF15, BLU98*
+value: See Table
+tier: III
+jlevels: THF90
+value: See Table
+|blu=yes
+|notes=
+{{{!}} class="Standard collapsible" style="text-align: center;"
+{{!}}-Style="background-color:#0966A7; color:white;"
+!colspan="8"{{!}}Treasure Hunter Drop Rate Data Points
+{{!}}-Style="background-color:#4696CF; color:white;"
+! TH Level
+! Very Common
+! Common
+! Uncommon
+! Rare
+! Very Rare
+! Super Rare
+! Ultra Rare
+{{!}}-
+! style="background-color:#C9E8FD;" {{!}} 0
+{{!}} style="background-color:#90adda;" {{!}} 24.00%
+{{!}} style="background-color:#EA8D52;" {{!}} 15.00%
+{{!}} style="background-color:#BCBCBC;" {{!}} 10.00%
+{{!}} style="background-color:#FEC827;" {{!}} 5.00%
+{{!}} style="background-color:#96BCED;" {{!}} 1.00%
+{{!}} style="background-color:#87B368;" {{!}} 0.50%
+{{!}} style="background-color:#8998b4;" {{!}} 0.10%
+{{!}}-
+! style="background-color:#C9E8FD;" {{!}} 1
+{{!}} style="background-color:#90adda;" {{!}} 48.00%
+{{!}} style="background-color:#EA8D52;" {{!}} 30.00%
+{{!}} style="background-color:#BCBCBC;" {{!}} 12.00%
+{{!}} style="background-color:#FEC827;" {{!}} 6.00%
+{{!}} style="background-color:#96BCED;" {{!}} 1.50%
+{{!}} style="background-color:#87B368;" {{!}} 0.75%
+{{!}} style="background-color:#8998b4;" {{!}} 0.20%
+{{!}}}
+}}
+[[Category:Job Traits]]

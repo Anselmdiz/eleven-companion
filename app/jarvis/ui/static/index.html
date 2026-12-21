@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="jarvis-token" content="">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eleven Companion</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/static/brand/icon-32.png">
+<link rel="apple-touch-icon" href="/static/brand/icon-180.png">
+<link rel="stylesheet" href="/static/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i></i>ELEVEN COMPANION</div>
+  <div id="paused-flag" class="flag hidden">PAUSED</div>
+  <div id="conn" class="conn off" title="Connecting to Eleven Companion"></div>
+  <span id="connection-text">Connecting…</span>
+</header>
+<div id="notices">
+  <div id="banner" class="banner hidden"></div>
+  <div id="error" class="error hidden"></div>
+  <div id="setup" class="setup hidden" aria-live="polite"></div>
+</div>
+<div class="workspace">
+  <nav class="tabs" aria-label="Main navigation">
+    <div class="eyebrow">Workspace</div>
+    <button class="tab active" data-tab="assistant" aria-current="page" title="Assistant · Companion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 9 0 0 1-13 8l-5 2 1.5-5A9 9 0 1 1 21 11ZM7 11h2l2-4 2 8 2-4h2"/></svg><span>Companion</span></button>
+    <button class="tab" data-tab="character" title="Character"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg><span>Character</span></button>
+    <button class="tab" data-tab="atlas" title="Atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg><span>Atlas</span></button>
+    <button class="tab" data-tab="quests" title="Quests & missions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h13a2 2 0 0 1 2 2v3h-4M6 4a2 2 0 0 1 2 2v11H3v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 1 2-2M8 17h5v2a2 2 0 0 0 2 2M11 9h3m-3 4h3"/></svg><span>Quests & missions</span></button>
+    <button class="tab" data-tab="search" title="Search the knowledge base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg><span>Knowledge base</span></button>
+    <button class="tab" data-tab="settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm6 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm-8 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg><span>Settings</span></button>
+    <button class="tab" data-tab="diag" title="Diagnostics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg><span>Diagnostics</span></button>
+    <button class="tab" data-tab="help" title="Help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.1"/></svg><span>Help</span></button>
+  </nav>
+<main>
+  <section id="tab-assistant" class="panel active">
+    <div class="col-answer">
+      <div class="conversation">
+        <div class="conv-head"><div class="eyebrow">Your Vana’diel companion</div>
+          <span class="conv-acts"><button type="button" id="btn-chat-copy" class="linkbtn" title="Copy entire conversation">Copy conversation</button>
+          <button type="button" id="btn-chat-clear" class="linkbtn" title="Clear conversation">Clear conversation</button></span></div>
+        <div class="welcome">
+          <div id="voice-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 13h3l3-7 4 13 3-17 4 17 4-7h1"/></svg></div>
+          <h1 id="welcome-title">Welcome back, adventurer.</h1>
+          <span id="badge" class="badge state-IDLE">Ready</span>
+        </div>
+        <div id="chat" class="chat" aria-live="polite">
+          <button type="button" id="btn-more" class="btn more hidden">Load more</button>
+          <div id="turns"></div>
+          <div id="chat-empty">
+            <button type="button" data-prompt="How can I level Fishing?">How can I level Fishing?</button>
+            <button type="button" data-prompt="What's my Fishing level?">What's my Fishing level?</button>
+          </div>
+        </div>
+      </div>
+      <div id="partial" class="partial hidden" aria-live="polite" title="Live transcript"></div>
+      <div id="yes-no" class="yes-no hidden" role="group" aria-label="Answer Eleven Companion">
+        <span>Eleven Companion is waiting for your answer</span>
+        <button type="button" class="btn" data-answer="yes">Yes</button>
+        <button type="button" class="btn" data-answer="no">No</button>
+      </div>
+      <form id="ask-form" class="ask" onsubmit="return false">
+        <input type="text" id="ask-input" maxlength="500" placeholder="Ask anything about HorizonXI…" autocomplete="off" spellcheck="false" aria-label="Your question" title="Type a question…">
+        <label class="speak-toggle" title="Read reply aloud"><input type="checkbox" id="ask-speak" aria-label="Read reply aloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></svg></label>
+        <button type="submit" class="btn" id="btn-ask" aria-label="Send" title="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </form>
+    </div>
+    <aside class="profile">
+      <h2>Player profile</h2>
+      <button id="profile-open" type="button" class="identity">
+        <span class="crest">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 10l-1 11h18l-1-11ZM12 5v3m-2 4h4m-2-2v7"/></svg>
+          <img id="profile-portrait" class="hidden" alt="">
+        </span>
+        <span><strong id="profile-name">Adventurer</strong><small id="profile-nation">My character</small></span>
+      </button>
+      <div class="jobs">
+        <div class="job-row">
+          <svg class="job-emblem" aria-hidden="true"><use id="profile-main-icon" href="/static/jobs.svg#unknown"></use></svg>
+          <h3>Main job</h3><div id="profile-main" class="value">—</div>
+        </div>
+        <div class="job-row">
+          <svg class="job-emblem" aria-hidden="true"><use id="profile-sub-icon" href="/static/jobs.svg#unknown"></use></svg>
+          <h3>Support job</h3><div id="profile-sub" class="value">—</div>
+        </div>
+        <div class="job-row">
+          <svg class="job-emblem" aria-hidden="true"><use id="profile-gil-icon" href="/static/jobs.svg#gil"></use></svg>
+          <h3>Saved gil</h3><div id="profile-gil" class="value">—</div>
+        </div>
+      </div>
+      <div class="skills">
+        <h2>Crafts</h2>
+        <button type="button" id="profile-crafts" title="Edit skill levels in Character">Edit skill levels</button>
+      </div>
+      <div class="services">
+        <h2>System status</h2>
+        <span id="service-model">Local model</span>
+        <span id="service-wiki">Local wiki</span>
+        <span id="service-voice">Speech recognition</span>
+      </div>
+      <small class="edition">HorizonXI edition</small>
+    </aside>
+  </section>
+  <section id="tab-atlas" class="panel">
+    <div class="atlas-tabs subtabs">
+      <button class="subtab active" id="atlas-online" type="button" aria-pressed="true">Interactive map</button>
+      <button class="subtab" id="atlas-local" type="button" aria-pressed="false">Local maps & pins</button>
+    </div>
+    <div id="atlas-explorer">
+      <div id="at-answer" class="hidden">
+        <button id="at-return" type="button" class="btn">Destination</button>
+        <span id="at-answer-text"></span>
+        <select id="at-floor" aria-label="Zone map" class="hidden"></select>
+        <button type="button" class="linkbtn" id="at-clear">Clear destination</button>
+      </div>
+      <div class="atlas-tools">
+        <button id="at-back" class="btn" disabled title="Previous map" aria-label="Previous map">←</button>
+        <button id="at-world" class="btn">World</button>
+        <div class="atlas-search">
+          <input type="search" id="at-query" placeholder="Map, map number, NPC, monster…" aria-label="Search the Atlas" autocomplete="off">
+          <div id="at-results" class="hidden"></div>
+        </div>
+        <button id="at-fit" class="btn">Recenter</button>
+        <button id="at-expand" class="btn" aria-pressed="false">Expand</button>
+      </div>
+      <div class="atlas-view">
+        <div id="at-map" aria-label="HorizonXI interactive map"></div>
+        <div id="at-caption"></div>
+        <details id="at-layers"><summary>Layers</summary><div id="at-options"></div></details>
+        <div id="at-coords"></div>
+        <div id="at-message" role="status" class="hidden"></div>
+      </div>
+      <div class="atlas-foot">
+        <span id="at-status"></span>
+        <a href="https://horizonffxi.wiki/Interactive_Map" target="_blank" rel="noopener noreferrer">HorizonXI Wiki ↗</a>
+      </div>
+    </div>
+    <div id="atlas-pins" class="hidden">
+    <form id="atlas-form" class="row"><input type="text" id="zone-query" list="zone-list" placeholder="Zone, e.g. West Ronfaure" aria-label="Zone" required maxlength="100"><datalist id="zone-list"></datalist><button class="btn">Show map</button></form>
+      <div class="col-map">
+        <div id="map-title" class="map-title muted">No map</div>
+        <div class="pin-bar">
+          <button type="button" id="btn-pin" class="btn" disabled aria-pressed="false" title="Open a map first">📍 Add pin</button>
+          <span id="pin-hint" class="muted small hidden">Click the map to place the pin.</span>
+        </div>
+        <form id="pin-form" class="pin-form hidden" onsubmit="return false">
+          <label>Pin name <input type="text" id="pin-label" maxlength="80" spellcheck="false"></label>
+          <label>Note (optional) <input type="text" id="pin-note" maxlength="500"></label>
+          <div class="row">
+            <button type="button" class="btn" id="pin-save">Save</button>
+            <button type="button" class="btn" id="pin-cancel">Cancel</button>
+            <span id="pin-cell" class="muted small"></span>
+          </div>
+        </form>
+        <div id="map" class="map"></div>
+      </div>
+    </div>
+
+  </section>
+  <section id="tab-quests" class="panel">
+    <h1>Quests & missions</h1>
+    <form id="quest-form" class="row">
+      <input type="text" id="quest-query" maxlength="100" placeholder="Name, nation or mission number…" aria-label="Quest or mission name" autocomplete="off" required>
+      <button class="btn">Search</button>
+    </form>
+    <div class="row quest-nations">
+      <button type="button" class="chip" data-nation="San d'Oria">San d'Oria</button>
+      <button type="button" class="chip" data-nation="Bastok">Bastok</button>
+      <button type="button" class="chip" data-nation="Windurst">Windurst</button>
+    </div>
+    <div class="quest-layout">
+      <div id="quest-list" aria-live="polite"></div>
+      <div id="quest-card" class="card-wrap"></div>
+    </div>
+  </section>
+  <!-- RECHERCHE -->
+  <section id="tab-search" class="panel">
+    <h1>Knowledge base</h1>
+    <footer class="wiki">
+      <span>Wiki last updated <strong id="wiki-date">unknown</strong></span>
+      <span id="wiki-state" class="muted"></span>
+      <button id="btn-wiki" class="btn">Update wiki</button>
+    </footer>
+    <div class="search-box">
+      <input type="search" id="search-input" maxlength="100" placeholder="Item, zone, monster, quest… (e.g. Moat Carp)" autocomplete="off" spellcheck="false"
+        aria-label="Search the wiki" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list">
+      <ul id="search-list" class="search-list hidden" role="listbox"></ul>
+    </div>
+    <div id="search-recent" class="search-recent"></div>
+    <div id="search-card" class="card-wrap"><p class="muted">Start typing a name. Use the arrow keys to select a result and press Enter to open it.</p></div>
+  </section>
+
+  <!-- PERSONNAGE -->
+  <section id="tab-character" class="panel">
+    <div id="char-head" class="char-head hidden">
+      <div class="char-avatar"><span id="ch-initial" aria-hidden="true"></span><img id="ch-portrait" class="hidden" alt=""></div>
+      <div class="char-identity">
+        <h1 id="ch-name"></h1>
+        <span id="ch-jobs"></span>
+        <span id="ch-status"></span>
+      </div>
+      <div class="char-meta">
+        <div class="char-affiliation"><span id="ch-nation"></span><span id="ch-ls"></span></div>
+        <button id="gil-edit" type="button" aria-controls="gil-form" aria-expanded="false" title="Edit saved balance">
+          <span id="ch-gil">Enter gil</span><span class="gil-coin" aria-hidden="true">G</span>
+        </button>
+      </div>
+      <div id="ch-comment"></div>
+    </div>
+    <div class="char-bar">
+      <nav class="subtabs" aria-label="Character">
+        <button class="subtab active" data-sub="sheet" aria-pressed="true" type="button">Profile</button>
+        <button class="subtab" data-sub="bazaar" aria-pressed="false" type="button">My bazaar</button>
+      </nav>
+      <span id="char-age" class="muted small"></span>
+      <button type="button" id="btn-char-refresh" class="btn">Refresh</button>
+    </div>
+    <div id="char-msg" class="char-msg hidden"></div>
+    <form id="gil-form" class="hidden">
+      <label for="gil-input">Gil</label>
+      <input id="gil-input" type="number" min="0" max="9007199254740991" step="1" placeholder="Saved balance">
+      <button class="btn" type="submit">Save</button>
+      <button class="linkbtn" type="button" id="gil-cancel">Cancel</button>
+      <small class="muted">Enter your balance manually. Leave it blank to clear it.</small>
+    </form>
+    <div id="sub-sheet" class="subpanel active">
+      <div class="char-cols">
+        <section class="sheet-card" id="gear-card">
+          <h2>Equipment</h2>
+          <div id="equip-grid" class="equip-grid"></div>
+        </section>
+        <section class="sheet-card" id="jobs-card">
+          <h2>Jobs</h2>
+          <div id="job-grid" class="job-grid"></div>
+          <div id="job-progress"></div>
+        </section>
+        <section class="sheet-card" id="craft-card">
+          <h2>Crafts</h2>
+          <div id="craft-grid" class="craft-grid"></div>
+          <p>Click a skill level to edit it.</p>
+        </section>
+      </div>
+      <div id="item-detail" class="item-detail hidden">
+        <div class="item-top"><img id="id-icon" alt="" width="32" height="32"><strong id="id-name"></strong>
+          <button type="button" class="linkbtn" id="id-close">Close</button></div>
+        <div id="id-facts" class="muted"></div>
+        <button type="button" class="btn" id="id-ask">Ask Eleven Companion</button>
+      </div>
+    </div>
+    <div id="sub-bazaar" class="subpanel">
+      <div id="bz-empty" class="muted hidden">Your bazaar is empty.</div>
+      <table id="bz-table" class="bz-table hidden"><thead><tr><th></th><th>Item</th><th>Qty</th><th>Price</th></tr></thead><tbody id="bz-body"></tbody></table>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="panel">
+    <form id="settings" class="settings" onsubmit="return false">
+      <fieldset>
+        <legend>Hotkey & microphone</legend>
+        <label>Push-to-talk key
+          <span class="row"><code id="hotkey-name">?</code>
+          <button type="button" id="btn-capture" class="btn">Press a key to change</button></span>
+        </label>
+        <label>Microphone <select data-key="input_device" id="input_device"></select></label>
+        <label>Audio output <select data-key="output_device" id="output_device"></select>
+          <small>For Bluetooth headsets, select the communications device you use in Discord.</small></label>
+        <label class="check"><input type="checkbox" data-key="duck_game_audio"> Lower game volume while Eleven Companion speaks</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Voice & replies</legend>
+        <div class="voice-picker">
+          <div class="voice-heading"><strong>US English</strong><span id="voice-current"></span></div>
+          <div class="row" role="group" aria-label="Speech engine">
+            <button type="button" class="btn" id="engine-kokoro">Kokoro</button>
+            <button type="button" class="btn" id="engine-piper">Piper</button>
+          </div>
+          <label id="voice-model-label" hidden>Piper voice
+            <select id="voice-model"></select>
+          </label>
+          <div id="speaker-controls" hidden>
+            <label id="speaker-count" for="voice-speaker">Speaker</label>
+            <div class="speaker-row">
+              <button type="button" class="btn" id="speaker-prev" aria-label="Previous speaker">‹</button>
+              <select id="voice-speaker"></select>
+              <button type="button" class="btn" id="speaker-next" aria-label="Next speaker">›</button>
+            </div>
+          </div>
+          <div id="voice-list" role="group" aria-label="US English voices" hidden></div>
+          <div class="row">
+            <button type="button" class="btn" id="voice-preview" disabled>▶ Preview</button>
+            <button type="button" class="btn active" id="voice-apply" disabled>Use voice</button>
+          </div>
+          <div class="muted" id="voice-note" role="status"></div>
+        </div>
+        <label>Voice volume <span class="row"><input type="range" min="0" max="2" step="0.05" data-key="tts_volume"><output id="out-volume"></output></span></label>
+        <label>Speaking speed <span class="row"><input type="range" min="0.5" max="2" step="0.05" id="speed"><output id="out-speed"></output></span></label>
+        <label class="check"><input type="checkbox" data-key="always_speak"> Always read replies aloud, including typed questions and button requests</label>
+        <label class="check" title="Use a local model for unclear requests. For tool use, choose a compatible model such as qwen3:8b."><input type="checkbox" data-key="ai_understanding"> AI understanding for natural questions and tool use</label>
+        <label>Reply length
+          <select data-key="answer_length"><option value="short">Short (1–2 sentences)</option><option value="normal">Normal (up to 3)</option><option value="long">Long (up to 5)</option><option value="full">Full text</option></select></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>AI model (Ollama)</legend>
+        <label>Current model <select data-key="llm_model" id="llm_model"></select></label>
+        <div class="row">
+          <button type="button" class="btn" data-shortcut="normal">Normal (8B)</button>
+          <button type="button" class="btn" data-shortcut="precise">Detailed (14B)</button>
+          <button type="button" class="btn danger" id="btn-delete-model">Remove selected model…</button>
+        </div>
+        <div id="models-note" class="muted small"></div>
+        <label>Add a model <span class="row"><input type="text" id="pull-name" placeholder="e.g. qwen3:14b" spellcheck="false">
+          <button type="button" class="btn" id="btn-pull">Download</button></span></label>
+        <progress id="pull-bar" class="hidden" max="1" value="0"></progress>
+        <div id="pull-state" class="muted small"></div>
+        <label>Speech recognition model
+          <select data-key="whisper_model"><option value="auto">Automatic (optimized for your hardware)</option><option value="small">small (faster)</option><option value="medium">medium (more accurate, slower on CPU)</option><option value="large-v3-turbo">large-v3-turbo (GPU recommended)</option></select></label>
+        <label>Speech recognition (Whisper)
+          <select data-key="whisper_device"><option value="auto">Automatic</option><option value="cuda">NVIDIA GPU</option><option value="vulkan">AMD / Intel GPU (Vulkan)</option><option value="cpu">CPU</option></select>
+          <small>Takes effect after restarting Eleven Companion.</small></label>
+        <label>Vocabulary corrections (heard phrase = game name, one per line)
+          <textarea data-key="vocabulary" rows="3" placeholder="rondfort = Ronfaure&#10;moat car = Moat Carp"></textarea>
+          <small>Eleven Companion corrects game names by sound. Add any remaining errors here.</small></label>
+        <label>Live transcript while speaking
+          <select data-key="live_transcript"><option value="auto">Automatic (GPU only)</option><option value="on">Always (slower on CPU)</option><option value="off">Never</option></select></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Character & prices</legend>
+        <label>PSXI token (Auction House prices)
+          <span class="row"><input type="password" id="psxi_token" autocomplete="off" placeholder="Leave blank to disable prices">
+          <button type="button" class="btn" id="btn-token">Save</button></span>
+          <small><span id="token-state"></span> <a href="https://www.psxi.gg/developers" target="_blank" rel="noopener">Get a free token</a></small></label>
+        <label>Character name
+          <span class="row"><input type="text" data-key="character_name" spellcheck="false">
+          <button type="button" class="btn" id="btn-char">Check</button></span>
+          <small id="char-state"></small></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>My pins</legend>
+        <div class="row">
+          <button type="button" class="btn" id="btn-pins-export">Export pins</button>
+          <button type="button" class="btn" id="btn-pins-import">Import pins…</button>
+          <input type="file" id="pins-file" accept="application/json,.json" class="hidden">
+        </div>
+        <div id="pins-state" class="muted small"></div>
+      </fieldset>
+
+      <fieldset id="settings-data">
+        <legend>Game data</legend>
+        <div class="data-row">
+          <div><strong>Wiki</strong>
+            <span class="muted small">Last updated <span id="wiki-date2">unknown</span> <span id="wiki-state2"></span></span></div>
+          <button type="button" class="btn" id="btn-wiki2">Update wiki</button>
+        </div>
+        <div class="data-row">
+          <div><strong>Knowledge graph</strong>
+            <span class="muted small" id="graph-state">—</span></div>
+          <button type="button" class="btn" id="btn-graph" title="Use saved wiki pages without downloading them again">Rebuild</button>
+        </div>
+        <p class="muted small">Updates run automatically. Rebuild if an error appears here or in Diagnostics.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Window & system</legend>
+        <label class="check"><input type="checkbox" data-key="always_on_top"> Always on top</label>
+        <label class="check"><input type="checkbox" data-key="start_with_windows"> Start with Windows</label>
+        <label>Map grid
+          <span class="row"><input type="number" min="4" max="26" data-key="map_grid_cols"> columns ×
+          <input type="number" min="4" max="26" data-key="map_grid_rows"> rows</span></label>
+        <div class="row">
+          <button type="button" class="btn" id="btn-pause">Pause</button>
+          <button type="button" class="btn" id="btn-cache">Clear cache</button>
+          <button type="button" class="btn danger" id="btn-history-clear">Clear history</button>
+        </div>
+      </fieldset>
+    </form>
+  </section>
+
+  <!-- DIAGNOSTIC -->
+  <section id="tab-diag" class="panel">
+    <div class="row">
+      <button class="btn" id="btn-diag-quick">Quick check</button>
+      <button class="btn" id="btn-diag-full">Full check</button>
+      <button class="btn" id="btn-diag-copy">Copy report</button>
+      <span id="diag-state" class="muted"></span>
+    </div>
+    <pre id="diag-out" class="diag-out"></pre>
+  </section>
+
+  <!-- AIDE -->
+  <section id="tab-help" class="panel">
+    <div class="help-bar">
+      <input type="search" id="help-search" placeholder="Search help…" autocomplete="off" spellcheck="false" aria-label="Search help">
+      <span id="help-count" class="muted small"></span>
+    </div>
+    <div class="help-layout">
+      <nav id="help-toc" class="help-toc" aria-label="Contents"></nav>
+      <article id="help-body" class="help-body"><p class="muted">Loading help…</p></article>
+    </div>
+  </section>
+</main>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="/static/leaflet/leaflet.js"></script>
+<script src="/static/atlas-target.js"></script>
+<script src="/static/atlas.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

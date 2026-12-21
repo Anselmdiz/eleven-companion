@@ -1,0 +1,6 @@
+[
+{"quantity":1,"charname":"Testseller","name":"moat_carp","bazaar":300,"itemid":4401,"zone":"Port_Jeuno","online_flag":0},
+{"quantity":12,"charname":"Fakeperson","name":"moat_carp","bazaar":450,"itemid":4401,"zone":"Port_Jeuno","online_flag":1},
+{"quantity":99,"charname":"Mockmerchant","name":"moat_carp","bazaar":500,"itemid":4401,"zone":"Upper_Jeuno","online_flag":1},
+{"quantity":4,"charname":"Testseller","name":"bunch_of_san_dorian_grapes","bazaar":10,"itemid":4431,"zone":"Valkurm_Dunes","online_flag":1}
+]

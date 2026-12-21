@@ -1,0 +1,114 @@
+; Inno Setup 6.3+ (x64compatible) script for Eleven Companion HorizonXI. Compiled by packaging\build.bat (iscc).
+; Per-user install, no administrator rights needed.
+; Data (wiki, pins, voices) lives in {app}\data and logs in {app}\logs: config.toml says
+; data_dir = "data", relative to the config file. Neither is ever removed by the uninstaller.
+
+#define AppName "Eleven Companion"
+#define AppVersion "1.0.0"
+#ifndef SourceDir
+#define SourceDir "..\build\pyi-dist\Eleven Companion"
+#endif
+
+[Setup]
+AppId={{28294279-E6C4-440B-8B02-4243220189FA}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppPublisher=Anselmdiz
+AppPublisherURL=https://github.com/Anselmdiz/eleven-companion
+AppSupportURL=https://github.com/Anselmdiz/eleven-companion/issues
+DisableWelcomePage=yes
+DefaultDirName={localappdata}\Eleven Companion
+DefaultGroupName=Eleven Companion
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+OutputDir=..\dist
+OutputBaseFilename=ElevenCompanionSetup
+#ifdef FastBuild
+Compression=zip/1
+#else
+Compression=lzma2
+#endif
+SolidCompression=yes
+ArchitecturesInstallIn64BitMode=x64compatible
+UninstallDisplayIcon={app}\Eleven Companion.exe
+SetupIconFile=..\app\jarvis\ui\static\brand\jarvis.ico
+WizardStyle=modern
+CloseApplications=yes
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Dirs]
+Name: "{app}\data"
+Name: "{app}\logs"
+
+[Files]
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+; settings template: never overwrite the user's own config.toml on update
+Source: "..\app\config.toml"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
+
+[Icons]
+Name: "{autoprograms}\Eleven Companion"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"
+Name: "{autoprograms}\Eleven Companion (admin)"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"
+Name: "{autodesktop}\Eleven Companion"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"
+Name: "{autodesktop}\Eleven Companion (admin)"; Filename: "{app}\Eleven Companion.exe"; WorkingDir: "{app}"
+
+[Run]
+Filename: "{app}\Eleven Companion.exe"; Description: "Launch Eleven Companion"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// Set the "Run as administrator" flag (SLDF_RUNAS_USER, bit 0x20 of byte 0x15) on a .lnk.
+// The admin shortcut is needed when FFXI runs as administrator: otherwise the hotkey is not seen.
+procedure MarkShortcutRunAsAdmin(const Path: String);
+var
+  Buf: AnsiString;
+begin
+  if FileExists(Path) and LoadStringFromFile(Path, Buf) and (Length(Buf) > 22) then
+  begin
+    Buf[22] := Chr(Ord(Buf[22]) or $20);
+    SaveStringToFile(Path, Buf, False);
+  end;
+end;
+
+function OllamaInstalled: Boolean;
+var
+  Code: Integer;
+begin
+  Result :=
+    FileExists(ExpandConstant('{localappdata}\Programs\Ollama\ollama.exe')) or
+    FileExists(ExpandConstant('{commonpf}\Ollama\ollama.exe')) or
+    (Exec(ExpandConstant('{cmd}'), '/C where ollama', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0));
+end;
+
+function OnDownloadProgress(const Url, FileName: String; const Progress, ProgressMax: Int64): Boolean;
+begin
+  Result := True;
+end;
+
+procedure InstallOllama;
+var
+  Code: Integer;
+  Setup: String;
+begin
+  if OllamaInstalled then Exit;
+  WizardForm.StatusLabel.Caption := 'Downloading Ollama (about 1 GB)...';
+  try
+    DownloadTemporaryFile('https://ollama.com/download/OllamaSetup.exe', 'OllamaSetup.exe', '', @OnDownloadProgress);
+    Setup := ExpandConstant('{tmp}\OllamaSetup.exe');
+    WizardForm.StatusLabel.Caption := 'Installing Ollama...';
+    if not Exec(Setup, '/VERYSILENT /SUPPRESSMSGBOXES', '', SW_SHOW, ewWaitUntilTerminated, Code) or (Code <> 0) then
+      MsgBox('Ollama setup failed. Install it from https://ollama.com and restart Eleven Companion.', mbInformation, MB_OK);
+  except
+    MsgBox('Unable to download Ollama. Install it from https://ollama.com and restart Eleven Companion.', mbInformation, MB_OK);
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+  begin
+    MarkShortcutRunAsAdmin(ExpandConstant('{autoprograms}\Eleven Companion (admin).lnk'));
+    MarkShortcutRunAsAdmin(ExpandConstant('{autodesktop}\Eleven Companion (admin).lnk'));
+    InstallOllama;
+  end;
+end;

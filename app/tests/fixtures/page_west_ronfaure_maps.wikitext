@@ -1,0 +1,23 @@
+<onlyinclude><includeonly>
+<section begin="Map 1"/>West Ronfaure.png<section end="Map 1"/>
+</includeonly></onlyinclude>
+===Map 1===
+<imagemap>
+Image:West Ronfaure.png|
+
+rect 55 230 137 257 [[Bostaunieux Oubliette/Maps#Map 1|Bostaunieux Oubliette]]
+rect 344 203 404 238 [[East Ronfaure/Maps|East Ronfaure]]
+rect 368 270 428 303 [[East Ronfaure/Maps|East Ronfaure]]
+rect 172 391 241 448 [[La Theine Plateau/Maps|La Theine Plateau]]
+rect 84 112 160 141 [[Ghelsba Outpost/Maps|Ghelsba Outpost]]
+rect 269 126 336 153 [[Northern San d'Oria/Maps|Northern San d'Oria]]
+rect 302 163 369 191 [[Southern San d'Oria/Maps|Southern San d'Oria]]
+rect 70 194 167 205 [[Researchers from the West|Geomagnetic Fount]]
+rect 118 268 167 277 [[Harvetour]]
+rect 95 281 167 290 [[Survival Guide]]
+rect 102 294 167 303 [[Field Manual]]
+rect 126 307 167 316 [[Outpost Teleportation|Outpost]]
+
+desc top-left
+</imagemap>
+<noinclude>[[Category:Maps]]</noinclude>

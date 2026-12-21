@@ -1,0 +1,6 @@
+{"meta":{"server":"horizonxi","generatedAt":"2026-12-20T14:00:00Z","statsWindowDays":30,"itemCount":3,"transactionsPerItem":0,"disclaimer":"SYNTHETIC fixture written from https://www.psxi.gg/api-schema.json (MarketSnapshot); the live endpoint needs a token, not available when this was written."},
+"data":[
+{"itemId":4401,"itemName":"Moat Carp","categorySlug":"fish","asOf":"2026-12-20T13:40:00Z","ah":{"currentStock":12,"currentStackStock":1,"single":{"lastSale":1100,"lastSaleDate":"2026-12-20T09:12:00Z","avg":1250,"median":1200,"volume":40,"min":900,"max":1800},"stack":{"lastSale":13500,"lastSaleDate":"2026-12-19T20:00:00Z","avg":14200,"median":14000,"volume":5,"min":12000,"max":16000}},"bazaar":null},
+{"itemId":640,"itemName":"Copper Ore","categorySlug":"ore","asOf":"2026-12-20T13:40:00Z","ah":{"currentStock":3,"currentStackStock":0,"single":{"lastSale":null,"lastSaleDate":null,"avg":null,"median":null,"volume":0,"min":null,"max":null},"stack":{"lastSale":null,"lastSaleDate":null,"avg":null,"median":null,"volume":0,"min":null,"max":null}},"bazaar":null},
+{"itemId":13568,"itemName":"Rabbit Mantle","categorySlug":"back","asOf":null,"ah":null,"bazaar":null}
+]}

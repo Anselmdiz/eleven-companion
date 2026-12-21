@@ -1,0 +1,73 @@
+{
+ "moat_carp": [
+  {
+   "page_title": "Moat Carp",
+   "url": "https://horizonffxi.wiki/Moat_Carp",
+   "section": "Statistics",
+   "text": "Moat Carp - Statistics\ntype: Fish\ndescription: This freshwater fish is found in; lakes and marshes all over Vana'diel.\nstackable: 12\nsize: Small\nhabitat: Freshwater\nfood duration: 5 minutes\nfood effects: Positive Dexterity +2; Negative Mind -4",
+   "rank": 1
+  },
+  {
+   "page_title": "Moat Carp",
+   "url": "https://horizonffxi.wiki/Moat_Carp",
+   "section": "Other Uses",
+   "text": "Moat Carp - Other Uses\nguild points value: 29.77 1280\nguild test item: Fishing\nguild test rank: Recruit\nquest: The Competition\nquest 2: The Rivalry\nquest 3: Fisherman's Heart\nminiquest: Vana'versary#Claret_Carp_.28W.29\nminiquest display: Claret Carp (W)\nminiquest descriptor: Records of Eminence\nresale price: 10\nguild resale price: 15\nUsed in Recipes:\nSlice of Carp Cooking 17\nRoast Carp Cooking 19\nCarp Sushi Cooking 54\nObtained from Desynthesis:\nGoblin Weel Woodworking 22\nHow to Obtain:\nSold on the Auction House (Food / Fish)",
+   "rank": 1
+  },
+  {
+   "page_title": "Moat Carp",
+   "url": "https://horizonffxi.wiki/Moat_Carp",
+   "section": "Guild Merchants",
+   "text": "Moat Carp - Guild Merchants\nPrice: 91-198\nName | Location | Type\nBabubu | Port Windurst C-8 | Guild Fishing\nGraegham; Mendoline | Selbina H-9 | Guild Fishermans'\nWahnid | Aht Urhgan Whitegate H-11 | Guild Fishing\nKopopo | Windurst Waters E-8 | Guild Cooking",
+   "rank": 1
+  },
+  {
+   "page_title": "Moat Carp",
+   "url": "https://horizonffxi.wiki/Moat_Carp",
+   "section": "Fishing",
+   "text": "Moat Carp - Fishing\nguild NPC: Panja-Nanja\nguild comment: \"Ponds, moats, any freshwater and you're sure to find moat carps.; Try using balls of insect paste as bait, mate.\"\nskill cap: 11\nsize: Small\nlocation: Al Zahbi; Bastok Markets; Bastok Markets (S); Boyahda Tree; Davoi; Dragon's Aery; East Sarutabaruta; Eastern Altepa Desert; Jugner Forest; Jugner Forest (S); Korroloka Tunnel; La Theine Plateau; La Vaule (S); Misareaux Coast; Northern San d'Oria; Port San d'Oria; Rabao; Rala Waterways; Reisenjima; Rolanberry Fields; Rolanberry Fields (S); Ru'Aun Gardens; Vunkerl Inlet (S); West Ronfaure; West Sarutabaruta; West Sarutabaruta (S); Western Altepa Desert; Windurst Walls; Windurst Waters; Windurst Waters (S); Windurst Woods; Yhoator Jungle; Yuhtunga Jungle; Zeruhn Mines",
+   "rank": 1
+  },
+  {
+   "page_title": "Moat Carp",
+   "url": "https://horizonffxi.wiki/Moat_Carp",
+   "section": "Fishing",
+   "text": "Moat Carp - Fishing\nbait: Insect Ball; Little Worm; Robber Rig\nrods: Carbon Fishing Rod; Ebisu Fishing Rod; Glass Fiber Fishing Rod; Halcyon Rod; Hume Fishing Rod!!; Lu Shang's Fishing Rod; Tarutaru Fishing Rod;   May Break:; Bamboo Fishing Rod; Fastwater Fishing Rod; Willow Fishing Rod; Yew Fishing Rod\nrank item: yes",
+   "rank": 1
+  }
+ ],
+ "adaman_sollerets": [
+  {
+   "page_title": "Adaman Sollerets",
+   "url": "https://horizonffxi.wiki/Adaman_Sollerets",
+   "section": "Statistics",
+   "text": "Adaman Sollerets - Statistics\ntype: Armor\nname: Adaman sollerets\ntags: RareExclusive\nslot: Feet\nstats: Def 18 Mnd -10 Haste +1% ; Accuracy +3 Attack +5 ; Evasion -5 Hp -20\nlevel: 73\njobs: WAR / DRK / BST\nset: Adaman Hauberk Set\nHorizon Changes:\nHorizon change: New stats of\n Haste +1% , Hp -20 and Evasion -5 added.\nOther Uses:\nresale price: none\nHow to Obtain:\nSold on the Auction House (Undeliverable Exclusive)",
+   "rank": 1
+  },
+  {
+   "page_title": "Adaman Sollerets",
+   "url": "https://horizonffxi.wiki/Adaman_Sollerets",
+   "section": "Abjuration",
+   "text": "Adaman Sollerets - Abjuration\nObtained by trading the following items to Alphollon C Meriard at the cathedral in Northern San d'Oria.\nEarthen Abjuration: Feet (dropped from Byakko)\nCursed Sollerets",
+   "rank": 1
+  }
+ ],
+ "rare_only": [
+  {
+   "page_title": "Peacock Charm",
+   "url": "https://horizonffxi.wiki/Peacock_Charm",
+   "section": "Statistics",
+   "text": "Peacock Charm - Statistics\ntype: Armor\nname: Peacock charm\ntags: Rare\nslot: Ammo\nlevel: 1\nHow to Obtain:\nSold on the Auction House (Armor)",
+   "rank": 1
+  }
+ ],
+ "not_stackable": [
+  {
+   "page_title": "Silver Ring",
+   "url": "https://horizonffxi.wiki/Silver_Ring",
+   "section": "Statistics",
+   "text": "Silver Ring - Statistics\ntype: Armor\ntags: \nstackable: Not Stackable\nslot: Ring",
+   "rank": 1
+  }
+ ]
+}
