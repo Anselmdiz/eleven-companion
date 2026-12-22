@@ -1,10 +1,12 @@
 # Eleven Companion
 
-A voice and text assistant for HorizonXI on Windows. Ask about gear, routes, fishing spots and missions while you play.
+Eleven Companion is a free voice and text assistant for HorizonXI on Windows. It will always be free. Ask about a piece of gear, find a fishing spot or follow a mission while you play. The game can stay in the foreground.
 
 **[Download Eleven Companion for Windows x64](https://github.com/Anselmdiz/eleven-companion/releases/latest/download/ElevenCompanionSetup.exe)**
 
-[Release notes and checksum](https://github.com/Anselmdiz/eleven-companion/releases/latest) · [Player guide](app/docs/help.md) · [Report an issue](https://github.com/Anselmdiz/eleven-companion/issues)
+[First launch](#first-launch) · [Player guide](app/docs/help.md) · [Updating](#updating) · [Release notes and checksum](https://github.com/Anselmdiz/eleven-companion/releases/latest) · [Report an issue](https://github.com/Anselmdiz/eleven-companion/issues)
+
+**Already using 1.0–1.3?** Quit from the tray and run the latest installer once in the same folder. Starting with 1.4.0, you can update from inside Eleven Companion.
 
 ![Eleven Companion showing a sample character and a conversation about jobs and gil](app/docs/companion.png)
 
@@ -12,12 +14,34 @@ A voice and text assistant for HorizonXI on Windows. Ask about gear, routes, fis
 
 1. Run **ElevenCompanionSetup.exe** on Windows 10 or 11 (64-bit). The installer checks for Ollama and downloads it if needed. No Python or Git setup is required.
 2. Launch **Eleven Companion**. Keep the app open and connected while it downloads models, the voice and any needed NVIDIA libraries, then builds the wiki index. Allow about 20 GB of free space for setup, downloads and the wiki. The first launch takes longer than later ones.
-3. In **Settings**, choose your microphone and add your public HorizonXI character name if you want personalized answers.
-4. Hold **Scroll Lock**, ask “Where can I fish Moat Carp?” and release. You can also type a question in **Companion**.
+3. Check **Companion → System status**. Once the local wiki is ready, try typing “Where can I fish Moat Carp near San d’Oria?” and press Enter. Click **Open in Atlas** when an answer includes a location. You can start with text alone.
+4. For personalized advice, enter your public character name in **Settings → Character & prices** and click **Check**. Open **Character** to review your jobs, equipment, rank and nation. Enter your craft levels and gil manually. You never need to sign in to a game account.
+5. In **Settings → Hotkey & microphone**, choose your microphone and output. Hold **Scroll Lock**, ask “What’s in my main hand?” and release. Follow up with “Can I upgrade it?” Press the hotkey again to interrupt.
 
 Look for the blue crystal **11 Companion** shortcut on your desktop or in the Start menu. To talk with a controller, open **Settings → Hotkey & microphone → Add shortcut**. Hold a button or combination on one controller and release it. You can add several shortcuts and keep using the keyboard. Choose buttons that won't interfere with your game.
 
 The Windows installer is unsigned. Check the SHA-256 file on the release page before running it. For installation details, updates or troubleshooting, see [Install on Windows](app/docs/INSTALL.md).
+
+## Updating
+
+Click the version in the top bar to open **App updates**. The Windows installation checks GitHub when it starts and every 12 hours. Click **Check for updates** to check immediately. Choose **Update now** to download, verify, install and reopen the app, or **Later** to keep playing. The app verifies an Ed25519 signature on the release metadata and checks the installer against its SHA-256 digest. Use the regular shortcut for updates. The app will not run the updater from an elevated session.
+
+The wiki and the application update separately. Updating Eleven Companion keeps your local profile, models, pins and wiki. Only published releases appear here. A commit to `main` alone does not trigger an update.
+
+## Your first session
+
+| What you want to do | Where to start |
+| --- | --- |
+| Talk without leaving the game | [Keyboard, controller, Discord, voice previews and live transcription](app/docs/help.md#discord-and-sound) |
+| Ask a follow-up or interrupt the voice | [Asking questions](app/docs/help.md#asking-questions). Type `stop talking` or send the next question. |
+| Check gear, trained levels and personal notes | [Character](app/docs/help.md#character). Ask “What level is my Black Mage?” then “And as a subjob?” |
+| Find enemies, routes and fishing spots | [Atlas and personal pins](app/docs/help.md#maps-and-pins). Switch layers or select a route step to inspect a grid square. |
+| Look up a quest or plan nation missions | [Search](app/docs/help.md#search). Try “Smash the Orcish Scouts” in **Quests & missions**. Rank alone cannot tell which mission you completed last. |
+| Compare gear options | Ask about a slot, then specify a job, goal or budget. [White Mage advice](app/docs/help.md#search) also uses a community guide. |
+| Check auction prices | [Optional PSXI setup](app/docs/help.md#prices). Prices are historical medians. |
+| Fix a problem | [Troubleshooting](app/docs/help.md#troubleshooting). Run **Diagnostics → Quick check** and review the report before sharing. |
+
+Open **Help** in the app to search this guide offline. Questions and replies are in English.
 
 ## Performance settings
 
@@ -35,12 +59,11 @@ On new installs the 2B and 4B hardware profiles release idle Ollama models after
 
 Speech recognition uses CUDA on supported NVIDIA systems, the included Vulkan engine on supported AMD and Intel systems, or the CPU. NVIDIA setup can reuse verified cuBLAS libraries from Ollama. Otherwise it downloads cuBLAS from PyPI (about 553 MB). The additional cuDNN package is only requested if the speech engine reports a cuDNN error. A bundled sample measures speech recognition speed locally. Automatic live transcription stays off on CPU or when the sample takes over 500 ms. The [Ollama hardware guide](https://docs.ollama.com/gpu) covers GPU support for the chat model separately.
 
-## What you can ask
+## How it works
 
-- **Character** — “What rings am I wearing?” or “What level is my Black Mage?”
-- **Atlas** — “How do I get from Northern San d’Oria to Selbina?” Open the destination in the interactive map.
-- **Quests & missions** — Search by name, nation or mission number.
-- **Knowledge base** — Look up items, zones and monsters. Check the linked sources behind an answer.
+Eleven Companion transcribes speech locally and checks your question against the character sheet and a searchable copy of the HorizonXI Wiki. Direct questions such as “What’s my Fishing level?” use saved values. For more complex questions the local model can combine several lookups. The window shows supporting details and sources. Open **Knowledge base** to inspect an entry directly.
+
+Ask “What is Trick Staff II?” and then “How do I unlock it?” to try a follow-up. Name the subject again after three minutes of inactivity. Say “New question” to clear the conversation context. The app asks before conducting a web search.
 
 ## Privacy
 
@@ -48,7 +71,13 @@ Speech recognition, voice synthesis and the language model run locally. The app 
 
 The Windows speech runtime includes [whisper.cpp v1.9.6](https://github.com/ggml-org/whisper.cpp/tree/v1.9.6), built for x64 with Vulkan support. Its license is included in the runtime archive.
 
-This is an unofficial fan project. The [White Mage equipment guide](https://classicffxi.fandom.com/wiki/White_Mage:_Guide_to_Weapons_and_Armor) informs the bundled gear shortlist. Game data comes primarily from the [HorizonXI wiki](https://horizonffxi.wiki/).
+## Credits
+
+Created by [Anselmdiz](https://github.com/Anselmdiz) and [Paygnou](https://github.com/Paygnou).
+
+This project would not be possible without the HorizonXI community. Special thanks to the [HorizonXI Wiki](https://horizonffxi.wiki/) editors, researchers and map contributors who document the game, verify details and keep the guides current. Thank you to everyone who tests Eleven Companion and shares feedback.
+
+The [Classic FFXI White Mage equipment guide](https://classicffxi.fandom.com/wiki/White_Mage:_Guide_to_Weapons_and_Armor) informs the gear shortlist. Eleven Companion is an unofficial fan project.
 
 ## Suggest a change
 

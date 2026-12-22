@@ -4,14 +4,36 @@ Eleven Companion answers HorizonXI questions in English. Hold the push-to-talk k
 
 ## Quick start
 
-1. Start Ollama and Eleven Companion. On first launch, leave the window open while it downloads the models, the English voice and the wiki. Let the index finish building.
-2. Open **Settings**, enter your public **Character name** and select **Check**. Never enter your game password.
-3. In **Character**, check the main job, support job, nation and rank. Click a skill under **Crafts** to enter a level. The saved value also appears in Companion.
-4. Hold **Scroll Lock**, ask “What rings am I wearing?” and release the key. Press again to interrupt a reply.
+1. On a 64-bit Windows 10 or 11 PC, allow about 20 GB of free space for setup. Download [ElevenCompanionSetup.exe](https://github.com/Anselmdiz/eleven-companion/releases/latest/download/ElevenCompanionSetup.exe) and run it. The installer offers to start Eleven Companion and installs Ollama if missing. You can also launch the blue crystal shortcut called 11 Companion.
+2. Leave the app open and connected. Setup chooses one chat model for your PC, downloads wiki search and speech models, and indexes the wiki. The first run can take a while. Check **System status** in **Companion**. A microphone and character name are optional for text questions.
+3. When **Local wiki** is ready, type “Where can I fish Moat Carp near San d’Oria?” and press Enter. Look for sources below the answer. If you see **Open in Atlas**, click it to inspect the location.
+4. Open **Settings** → **Character & prices**, enter your public **Character name** and select **Check**. Never enter your game password. In **Character**, check your main job, support job, nation and rank. Click a skill under **Crafts** to enter a level.
+5. In **Settings** → **Hotkey & microphone**, select your microphone and audio output. Hold **Scroll Lock**, ask “What rings am I wearing?” and release. Press again to interrupt a reply. To use a controller or configure Discord, see Discord and sound below.
+
+## Find your way around
+
+| Open | What you can do |
+| --- | --- |
+| Companion | Ask by voice or text. Check the player card, expand answers, follow sources, copy a reply or copy the conversation. |
+| Character | Inspect equipped gear and trained jobs. Record crafts and gil. Check public bazaar listings. |
+| Atlas | Search interactive maps, inspect exits, return to a destination or save your own pins. |
+| Quests & missions | Search a title or browse a nation’s mission chain. |
+| Knowledge base | Look up a wiki entry directly, even when the chat model is busy. |
+| Settings | Change controls, voices, models, the active character, price access and update options. |
+| Diagnostics | Check the local services, audio and wiki. Copy a report to help describe a problem. |
+| Help | Search this guide by keyword, for example “controller”, “gil” or “update”. |
+
+### How an answer is made
+
+Voice questions become English text on your PC. Typed questions skip that step. Eleven Companion first checks whether the character sheet or a lookup can answer directly. For more complex requests, the local AI can search indexed wiki passages and combine them with verified data. The voice reads the answer while the window keeps the details and links.
+
+Ask for the specific thing you need. “Where can I find Moat Carp?” looks for locations. “How do I get from Northern San d’Oria to West Ronfaure?” gives a route. The app cannot see where you are standing in the game.
 
 ## Asking questions
 
 Type in the question field and press Enter or **Send**. Turn on **Read reply aloud** to hear typed replies as well. The microphone uses English transcription. Character names, items, jobs and locations keep their game names.
+
+Type `stop talking` to silence playback and cancel the remaining reply. Sending a different question also interrupts the old one. For a follow-up, try “What is Trick Staff II?” then “How do I unlock it?” Use the exact item name when two items sound alike. An event guide describes a past method and does not guarantee that the event is active today.
 
 Try these conversations in order, one question at a time.
 
@@ -65,6 +87,17 @@ Eleven Companion compares the active job and level with the item's requirements.
 
 Skill levels and your gil balance are local entries saved per character. Enter zero for a known zero. Clear an entry to mark it unknown. The app does not automatically read a private inventory, wallet or mission log.
 
+### Try a practice budget
+
+These are real edits to your saved balance. Use your own amounts or restore your previous balance afterwards.
+
+1. “I have 15k gil.” saves 15,000 for the selected character.
+2. “Can I afford 3,000 gil?” checks the cost without changing your balance.
+3. “I spent 3,000 gil.” subtracts the expense once. “How much gil do I have?” should now report 12,000. Repeating the expense subtracts it again.
+4. “I spent about 500 gil.” gives an estimate and keeps the saved amount. Correct the balance at any time with “I have 12,000 gil.”
+
+For skills, try “My Fishing is 10”, then “How can I level Fishing?” Select **Edit skill levels** on the player card to correct a value. If your main job is WHM 39 and BLM is capped at 19 as support, your trained Black Mage level can still be higher. Ask “What level is my Black Mage?” to check it.
+
 ## Prices
 
 To enable Auction House prices, follow **Get a free token** in Settings and save your **PSXI token**. Leave it empty to disable price lookups. Never share a token in chat or screenshots.
@@ -109,6 +142,15 @@ The wiki downloads on first use and checks for updates in the background. **Upda
 
 The **Knowledge graph** links items, enemies, zones, recipes and quests. It builds in the background using saved pages. If Diagnostics reports an error, choose **Rebuild** in Settings. You can keep using the wiki while it runs.
 
+## App updates
+
+Click the version next to the app name or open **Settings** → **Window & system** → **App updates**. The installed Windows app checks GitHub at startup and every 12 hours. **Check for updates** runs a check immediately.
+
+- **Update now** downloads the offered version, checks its signature and file hash, then starts the installer. The app closes and reopens automatically. Finish any conversations and wiki or model downloads first.
+- **Later** hides the reminder for this session. You can still update from Settings. Nothing installs during play without your click.
+- If you use the admin shortcut, quit and launch the regular 11 Companion shortcut before updating. For a failed update, use **Release notes & installer** and run the latest installer in your existing folder.
+- Versions 1.0 through 1.3 need one manual upgrade to 1.4 or newer. Quit from the tray, run the new installer and keep the original directory. Your settings, models, character notes, pins and wiki stay in place. **Update wiki** refreshes game data separately.
+
 ## Troubleshooting
 
 - If no audio is recorded, check Windows microphone permission, the input device and the push-to-talk key. When the game runs elevated, use the 11 Companion (admin) shortcut.
@@ -132,3 +174,9 @@ Conversation history, settings, manual entries and logs are stored locally. **Cl
 - In Settings, change the hotkey, microphone, output device and **Reply length**. Settings marked for restart apply on the next launch.
 - **Always on top** keeps the window visible during play. **Start with Windows** launches the app at login.
 - Closing the window may leave Eleven Companion in the tray. Choose Quit from the tray before starting another build.
+
+## Credits
+
+Eleven Companion is a free, unofficial fan project by [Anselmdiz](https://github.com/Anselmdiz) and [Paygnou](https://github.com/Paygnou).
+
+Thank you to the entire HorizonXI community, especially the editors, researchers and map contributors of the [HorizonXI Wiki](https://horizonffxi.wiki/). Your work makes these answers, routes and guides possible. Thanks also to the authors of the [Classic FFXI White Mage equipment guide](https://classicffxi.fandom.com/wiki/White_Mage:_Guide_to_Weapons_and_Armor).

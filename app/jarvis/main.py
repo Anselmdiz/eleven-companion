@@ -528,6 +528,8 @@ class JarvisApp:
             self._start_hotkey(cfg)
 
         self._setup_thread = self._bg("setup", self.setup)
+        if self.updates.folder and self.use_refresh and self.deps.background:
+            self._bg("app-update", lambda: self.updates.monitor(self._stop))
 
     def setup(self) -> None:
         """Slow part, after the window: each step publishes setup events; a failure is
@@ -1006,6 +1008,9 @@ class JarvisApp:
         }
 
     def _start_ui(self, cfg: Config) -> None:
+        from jarvis.updates import Updater, installed_folder
+        self.updates = Updater(installed_folder(self.config_path), self.quit,
+                               busy=lambda: not self.ready or self.turn_running() or self.wiki_running())
         from jarvis.settings import read_psxi_token
         from jarvis.ui.history import HistoryStore
         from jarvis.ui.server import UiHooks, create_app
@@ -1014,6 +1019,7 @@ class JarvisApp:
         self.history = HistoryStore(cfg.data_dir / "history.jsonl",
                                     secrets=lambda: [read_psxi_token(self.config_path)])
         hooks = UiHooks(
+            updates=self.updates,
             services=self._service_status,
             on_update_wiki=self.update_wiki,
             rebuild_graph=self.rebuild_graph,

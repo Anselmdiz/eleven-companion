@@ -35,6 +35,15 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline:2px so
 .conn { color:var(--bad); }
 .conn.on { color:#78c7a6; }
 #notices { max-height:27vh; overflow:auto; flex:none; font-size:14px; }
+#app-version { border:1px solid #70dafa46; padding:4px 8px; border-radius:6px; cursor:pointer;
+  color:var(--accent); background:#103247aa; font:600 12px "Segoe UI",sans-serif; white-space:nowrap; }
+#release-notice { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:8px 20px;
+  background:#102e40; color:var(--text); border-bottom:1px solid #70dafa42; }
+#release-summary { margin-right:auto; }
+#release-notice .btn { padding:4px 14px; font-size:14px; }
+#app-updates { flex-wrap:wrap; margin-bottom:12px; }
+#app-updates > div { flex:1 1 190px; }
+#update-progress { max-width:100%; accent-color:var(--accent); }
 .workspace { display:grid; grid-template-columns:clamp(194px,20vw,245px) minmax(0,1fr); flex:1; min-height:0; }
 .tabs { display:flex; flex-direction:column; gap:6px; background:#08131cbb; border-right:1px solid var(--line); padding:28px 12px 18px; overflow:auto; }
 .eyebrow,.profile h2,.profile h3 { font-size:12px; font-weight:500; text-transform:uppercase; color:var(--muted); letter-spacing:1px; margin:0; }

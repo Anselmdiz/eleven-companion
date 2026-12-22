@@ -4,7 +4,7 @@
 ; data_dir = "data", relative to the config file. Neither is ever removed by the uninstaller.
 
 #define AppName "Eleven Companion"
-#define AppVersion "1.3.0"
+#define AppVersion "1.4.0"
 #ifndef SourceDir
 #define SourceDir "..\build\pyi-dist\Eleven Companion"
 #endif
@@ -13,6 +13,7 @@
 AppId={{28294279-E6C4-440B-8B02-4243220189FA}
 AppName={#AppName}
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
 AppPublisher=Anselmdiz
 AppPublisherURL=https://github.com/Anselmdiz/eleven-companion
 AppSupportURL=https://github.com/Anselmdiz/eleven-companion/issues
@@ -61,8 +62,35 @@ Name: "{autodesktop}\11 Companion (admin)"; Filename: "{app}\Eleven Companion.ex
 
 [Run]
 Filename: "{app}\Eleven Companion.exe"; Description: "Launch Eleven Companion"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Eleven Companion.exe"; Check: IsCompanionUpdate; Flags: nowait skipifnotsilent
 
 [Code]
+function OpenProcess(Access: Cardinal; Inherit: Boolean; Pid: Cardinal): THandle;
+  external 'OpenProcess@kernel32.dll stdcall';
+function WaitForSingleObject(Handle: THandle; Timeout: Cardinal): Cardinal;
+  external 'WaitForSingleObject@kernel32.dll stdcall';
+function CloseHandle(Handle: THandle): Boolean;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+function IsCompanionUpdate: Boolean;
+begin
+  Result := StrToIntDef(ExpandConstant('{param:ECWAIT|0}'), 0) > 0;
+end;
+
+function InitializeSetup: Boolean;
+var
+  AppHandle: THandle;
+begin
+  Result := True;
+  if not IsCompanionUpdate then Exit;
+  AppHandle := OpenProcess($00100000, False, StrToIntDef(ExpandConstant('{param:ECWAIT|0}'), 0));
+  if AppHandle = 0 then Exit;
+  Result := WaitForSingleObject(AppHandle, 60000) = 0;
+  CloseHandle(AppHandle);
+  if not Result then
+    MsgBox('Eleven Companion is still running. Quit it and try updating again.', mbError, MB_OK);
+end;
+
 // Only retire shortcuts that still point to this installation.
 function IsPreviousShortcut(const Name: String): Boolean;
 var
@@ -131,6 +159,6 @@ begin
   begin
     MarkShortcutRunAsAdmin(ExpandConstant('{autoprograms}\11 Companion (admin).lnk'));
     MarkShortcutRunAsAdmin(ExpandConstant('{autodesktop}\11 Companion (admin).lnk'));
-    InstallOllama;
+    if not IsCompanionUpdate then InstallOllama;
   end;
 end;

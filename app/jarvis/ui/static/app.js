@@ -1750,6 +1750,72 @@
     t.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
+  // App releases and wiki refreshes are independent. The server verifies all release metadata.
+  let release = {}, deferred = "", updateTimer, updateBusy = false;
+  function displayUpdate(info) {
+    release = info;
+    const state = info.state, version = "v" + info.version;
+    const offered = state === "available" && info.installed;
+    const downloading = state === "downloading", installing = state === "installing";
+    const status = {
+      idle: info.installed ? "Checks automatically at startup and every 12 hours." : "Development build. Install updates manually.",
+      checking: "Checking GitHub…", current: "You’re up to date.",
+      available: "Version " + info.latest + " is available." + (info.installed ? " The app will restart." : " Install manually."),
+      downloading: "Downloading v" + info.latest + " · " + info.percent + "%",
+      installing: "Starting the installer…", error: info.note, disabled: "Manual installation only."
+    }[state];
+    $("app-version").textContent = version;
+    $("app-version").classList.remove("hidden");
+    $("installed-version").textContent = version;
+    $("update-status").textContent = status;
+    $("update-action").disabled = updateBusy || ["disabled", "checking", "downloading", "installing"].includes(state);
+    $("update-action").textContent = offered ? "Update now" : "Check for updates";
+    $("update-action").classList.toggle("active", offered);
+    $("update-progress").classList.toggle("hidden", !downloading);
+    $("update-progress").value = info.percent || 0;
+    $("release-notice").classList.toggle("hidden", !(offered && deferred !== info.latest || downloading || installing));
+    $("release-summary").textContent = status;
+    $("release-now").classList.toggle("hidden", !offered);
+    $("release-now").disabled = updateBusy;
+    $("release-later").classList.toggle("hidden", !offered);
+  }
+  async function pollUpdate() {
+    clearTimeout(updateTimer);
+    try {
+      const info = await api("GET", "/app-update");
+      if (info.version && (!updateBusy || info.state === "downloading")) displayUpdate(info);
+    } catch (e) { /* the app may be restarting */ }
+    updateTimer = setTimeout(pollUpdate, ["idle", "checking", "downloading"].includes(release.state)
+      && release.installed ? 1000 : 60000);
+  }
+  async function updateAction() {
+    if (updateBusy) return;
+    const install = release.state === "available" && release.installed;
+    updateBusy = true;
+    displayUpdate({ ...release, state: install ? "downloading" : "checking", percent: 0 });
+    clearTimeout(updateTimer);
+    updateTimer = setTimeout(pollUpdate, 500);
+    try {
+      const url = install ? "/app-update/install?version=" + encodeURIComponent(release.latest) : "/app-update/check";
+      const info = await api("POST", url);
+      updateBusy = false;
+      displayUpdate(info);
+      if (install && info.state === "error") showError(info.note);
+    } catch (e) {
+      updateBusy = false;
+      showError(e.message);
+      await pollUpdate();
+    }
+  }
+  $("release-later").onclick = () => { deferred = release.latest; displayUpdate(release); };
+  $("release-now").onclick = $("update-action").onclick = updateAction;
+  $("app-version").onclick = () => {
+    showTab("settings");
+    $("app-updates").scrollIntoView({ block: "center" });
+    $("update-action").focus();
+  };
+  pollUpdate();
+
   // ---------- start
   (async () => {
     try {

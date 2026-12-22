@@ -7,9 +7,9 @@ from fastapi.testclient import TestClient
 
 HELP_DOC = Path(__file__).resolve().parent.parent / "docs" / "help.md"
 SECTIONS = [
-    "Quick start", "Asking questions", "Search", "Reading answers", "Maps and pins",
+    "Quick start", "Find your way around", "Asking questions", "Search", "Reading answers", "Maps and pins",
     "Character", "Prices", "Discord and sound", "AI model", "Updating the wiki",
-    "Troubleshooting", "Privacy", "Shortcuts and settings",
+    "App updates", "Troubleshooting", "Privacy", "Shortcuts and settings", "Credits",
 ]
 
 

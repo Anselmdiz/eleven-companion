@@ -12,12 +12,17 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><i></i>ELEVEN COMPANION</div>
+  <div class="brand"><i></i>ELEVEN COMPANION <button id="app-version" title="App updates" class="hidden"></button></div>
   <div id="paused-flag" class="flag hidden">PAUSED</div>
   <div id="conn" class="conn off" title="Connecting to Eleven Companion"></div>
   <span id="connection-text">Connecting…</span>
 </header>
 <div id="notices">
+  <div id="release-notice" class="hidden" role="status">
+    <span id="release-summary"></span>
+    <button type="button" class="btn active" id="release-now">Update now</button>
+    <button type="button" class="linkbtn" id="release-later">Later</button>
+  </div>
   <div id="banner" class="banner hidden"></div>
   <div id="error" class="error hidden"></div>
   <div id="setup" class="setup hidden" aria-live="polite"></div>
@@ -377,11 +382,20 @@
             <span class="muted small" id="graph-state">—</span></div>
           <button type="button" class="btn" id="btn-graph" title="Use saved wiki pages without downloading them again">Rebuild</button>
         </div>
-        <p class="muted small">Updates run automatically. Rebuild if an error appears here or in Diagnostics.</p>
+        <p class="muted small">Game data updates automatically. Rebuild if Diagnostics reports a graph error.</p>
       </fieldset>
 
       <fieldset>
         <legend>Window & system</legend>
+        <div class="data-row" id="app-updates">
+          <div>
+            <strong>App updates · <span id="installed-version"></span></strong>
+            <span class="muted small" role="status" id="update-status"></span>
+            <progress class="hidden" id="update-progress" max="100"></progress>
+            <a class="small" href="https://github.com/Anselmdiz/eleven-companion/releases/latest" target="_blank" rel="noopener">Release notes &amp; installer</a>
+          </div>
+          <button type="button" class="btn" id="update-action">Check for updates</button>
+        </div>
         <label class="check"><input type="checkbox" data-key="always_on_top"> Always on top</label>
         <label class="check"><input type="checkbox" data-key="start_with_windows"> Start with Windows</label>
         <label>Map grid

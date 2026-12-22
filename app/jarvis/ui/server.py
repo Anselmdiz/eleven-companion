@@ -102,6 +102,7 @@ class UiHooks:
     wiki_running: Optional[Callable[[], bool]] = None              # a wiki job started outside /update-wiki
     focus: Optional[Callable[[], None]] = None                     # bring the window to the front
     services: Optional[Callable[[], dict]] = None
+    updates: Optional[Any] = None
 
 
 # ---- publish bus ------------------------------------------------------------------------
@@ -333,6 +334,32 @@ def create_app(hooks: UiHooks, publish_bus: PublishBus, config_path: Path | None
     @app.get("/status")
     def status():
         return {"paused": state["paused"], "clients": bus.client_count()}
+
+    @app.get("/app-update")
+    def app_update():
+        from jarvis.updates import VERSION
+        if hooks.updates is None:
+            return {"version": VERSION, "state": "disabled", "installed": False}
+        return hooks.updates.status()
+
+    @app.post("/app-update/check")
+    def check_update():
+        if hooks.updates is None:
+            raise HTTPException(503, "App updates unavailable")
+        hooks.updates.check()
+        return hooks.updates.status()
+
+    @app.post("/app-update/install")
+    def install_update(version: str):
+        if hooks.updates is None:
+            raise HTTPException(503, "App updates unavailable")
+        if any(job.locked() for job in jobs.values()):
+            raise HTTPException(409, "Wait for the current task to finish.")
+        try:
+            hooks.updates.install(version)
+        except RuntimeError as e:
+            raise HTTPException(409, str(e)) from e
+        return hooks.updates.status()
 
     # -- map
     @app.get("/map/{zone:path}")
