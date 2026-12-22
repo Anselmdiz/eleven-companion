@@ -782,7 +782,7 @@ def test_typed_question_via_ask_endpoint(tmp_path):
         app.shutdown()
 
 
-def test_typed_question_refused_while_voice_turn_runs(tmp_path):
+def test_typed_question_refused_while_recording(tmp_path):
     deps = make_deps(tmp_path)
     app, events = start_app(tmp_path, deps)
     try:
@@ -793,16 +793,31 @@ def test_typed_question_refused_while_voice_turn_runs(tmp_path):
         assert not [e for e in events if e["type"] == "question"]
         app.session.on_release()
         assert _wait(lambda: app.session.state == "IDLE")
-        # and a second typed question while one runs
+    finally:
+        app.shutdown()
+
+
+@pytest.mark.parametrize("next_text", ["stop talking", "What's my rank?"])
+def test_chat_interrupts_an_active_reply(tmp_path, next_text):
+    deps = make_deps(tmp_path)
+    app, events = start_app(tmp_path, deps)
+    try:
+        client = TestClient(app.app, base_url="http://127.0.0.1",
+                            headers={"X-Jarvis-Token": app.app.state.ui_token})
         block = threading.Event()
         app.answerer.block = block
-        t = threading.Thread(target=app.ask_text, args=("q one",))
-        t.start()
-        assert _wait(lambda: app._typed_active)
-        with pytest.raises(RuntimeError, match="already in progress"):
-            app.ask_text("q two")
+        assert client.post("/ask", json={"text": "first", "speak": True}).status_code == 202
+        assert _wait(lambda: any(e["type"] == "question" for e in events))
+        before = deps.speakers[0].calls.count("stop")
+        assert client.post("/ask", json={"text": next_text}).status_code == 202
+        assert _wait(lambda: deps.speakers[0].calls.count("stop") > before)
         block.set()
-        t.join(3)
+        assert _wait(lambda: any(e["type"] == "interrupted" for e in events))
+        if next_text != "stop talking":
+            assert _wait(lambda: any(e["type"] == "done" for e in events))
+        assert [e["text"] for e in events if e["type"] == "question"] == (
+            ["first"] if next_text == "stop talking" else ["first", next_text])
+        assert not deps.speakers[0].said
     finally:
         app.shutdown()
 
@@ -1009,6 +1024,43 @@ def test_wiki_question_gated_until_first_build(tmp_path, monkeypatch):
         assert app.wiki_gate("how does treasure hunter work", "en") is None
         app._first_build_running = True  # while the first build runs: gated again
         assert app.wiki_gate("how does treasure hunter work", "fr").startswith("The wiki is still downloading")
+    finally:
+        app.shutdown()
+
+
+@pytest.mark.parametrize("command", ["Stop talking!", "What's my rank?"])
+def test_chat_interrupts_playback_after_text_has_finished(tmp_path, command):
+    from test_tts_queue import make
+    app, events = start_app(tmp_path, make_deps(tmp_path))
+    speaker, _, sink = make()
+    app.speaker = app.session.speaker = speaker
+    try:
+        client = TestClient(app.app, base_url="http://127.0.0.1",
+                            headers={"X-Jarvis-Token": app.app.state.ui_token})
+        assert client.post("/ask", json={"text": "first", "speak": True}).status_code == 202
+        assert _wait(lambda: len(sink.blocks) > 2 and any(e["type"] == "done" for e in events))
+        start = time.monotonic()
+        assert client.post("/ask", json={"text": command}).status_code == 202
+        assert _wait(lambda: sink.aborts and not speaker.busy())
+        assert sink.aborts[-1] - start < 0.2
+        if command.startswith("What"):
+            assert _wait(lambda: len([e for e in events if e["type"] == "done"]) == 2)
+        else:
+            assert len([e for e in events if e["type"] == "question"]) == 1
+    finally:
+        app.shutdown()
+
+
+def test_typed_stop_silences_playback_without_another_reply(tmp_path):
+    deps = make_deps(tmp_path)
+    app, events = start_app(tmp_path, deps)
+    try:
+        speaker = deps.speakers[0]
+        before = speaker.calls.count("stop")
+        events.clear()
+        app.ask_text("Stop talking.", speak=True)
+        assert speaker.calls.count("stop") == before + 1
+        assert not any(e["type"] in ("question", "say") for e in events)
     finally:
         app.shutdown()
 

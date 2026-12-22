@@ -98,6 +98,7 @@ class UiHooks:
     set_autostart: Optional[Callable[[bool], None]] = None         # default: HKCU Run key
     on_settings_changed: Optional[Callable[[dict], None]] = None   # every saved change (incl. token)
     ask_text: Optional[Callable[..., None]] = None                 # (text, speak=False): typed question
+    prepare_text: Optional[Callable[..., Optional[Callable[[], None]]]] = None
     wiki_running: Optional[Callable[[], bool]] = None              # a wiki job started outside /update-wiki
     focus: Optional[Callable[[], None]] = None                     # bring the window to the front
     services: Optional[Callable[[], dict]] = None
@@ -497,6 +498,25 @@ def create_app(hooks: UiHooks, publish_bus: PublishBus, config_path: Path | None
             raise HTTPException(400, f"Question too long ({ASK_MAX_CHARS} characters maximum)")
         if hooks.ask_text is None:
             raise HTTPException(503, f"Typed question {NOT_AVAILABLE}")
+        if hooks.prepare_text:
+            # The desktop app serializes replacement turns itself. Stop playback even
+            # when the previous answer is still streaming or has just finished.
+            try:
+                task = hooks.prepare_text(text, speak=body.get("speak") is True)
+            except RuntimeError as e:
+                raise HTTPException(409, str(e)) from e
+            if task is None:
+                return {"started": False}
+
+            def replace():
+                try:
+                    task()
+                except Exception as e:
+                    log.exception("typed question failed")
+                    bus.publish({"type": "error", "text": f"Could not submit question. {e}"})
+
+            _run_bg("ask-text", replace)
+            return {"started": True}
         with gate_lock:
             if gate["active"] and _clock() - gate["since"] > GATE_TIMEOUT_S:
                 log.warning("turn gate stuck for over %.0f s: reopened", GATE_TIMEOUT_S)

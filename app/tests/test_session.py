@@ -89,6 +89,22 @@ def test_press_during_speaking_stops_within_200ms():
     sp.close()
 
 
+def test_chat_interrupt_stops_voice_and_drops_queued_sentences():
+    s, sp, synth, sink, _ = make_session(answerer=FakeAnswerer(says("one.", "two.", "three.")))
+    try:
+        s.on_press()
+        s.on_release()
+        assert wait_for(lambda: len(sink.blocks) > 3)
+        start = time.monotonic()
+        s.interrupt_reply()
+        assert wait_for(lambda: sink.aborts and not sp.busy())
+        assert sink.aborts[-1] - start < 0.2
+        assert s.state == "IDLE"
+    finally:
+        s.close()
+        sp.close()
+
+
 def test_stale_sentence_never_plays():
     gate = threading.Event()
 

@@ -1227,12 +1227,98 @@ def test_gil_memory_and_budget(tmp_path):
     assert self_question("How much gil do I have to pay for Moat Carp?") is None
 
 
+def test_spoken_wallet_and_purchase_replay(tmp_path):
+    from jarvis.player_notes import PlayerNotes
+    notes = PlayerNotes(tmp_path / "player_notes.json")
+    bot = Answerer(None, NoLLM(), character=StubChar(INFO()), notes=notes)
+    for q, expected in [("I have 15k gil", 15000),
+                        ("I just bought something for like 3000", 15000),
+                        ("I had 15,000 gil, but then I bought an item for 3,000 gil.", 12000),
+                        ("I spent 2k gil", 10000), ("I have zero gil, bro.", 0),
+                        ("I have one gil.", 1), ("I have a hundred gil", 100),
+                        ("I have two thousand five hundred gil.", 2500)]:
+        reply = spoken(run(bot, q))
+        assert ("12,000" if "like" in q else f"{expected:,}") in reply
+        assert PlayerNotes(notes.path).get_gil("Testaroo") == expected
+    assert "2,500" in spoken(run(bot, "How much gil do I have?"))
+    assert "gil" in spoken(run(bot, "I have a hundred kill")).lower()
+    assert "short" in spoken(run(bot, "I spent 3k gil"))
+    assert notes.get_gil("Testaroo") == 2500
+
+
+def test_wallet_does_not_guess(tmp_path):
+    from jarvis.conversation import wallet_amount
+    for text in ("If I have 100 gil", "I have zero gil?", "I spent 3000",
+                 "I have 100 gil to spend", "I have one two gil", "I might spend 1 gil",
+                 "I bought a staff for 100 gil?", "I have 100 kills", "I got 50 gil",
+                 "I have -one gil", "I have one hundred and and two gil"):
+        assert wallet_amount(text) is None
+
+
+def test_acquisition_does_not_replace_resource_locations():
+    from jarvis.knowledge import quick
+    ix = ReplayIndex(_page("Moat Carp", "type: Fish\nSold on the Auction House (Fish)"))
+    assert quick.lookup(ix, "Where can I get Moat Carp?", None) is None
+
+
 class MissionsIndex(PagesIx):
     def titles(self):
         return list(self.pages)
 
     def page_chunks(self, title):
         return self.pages.get(title, [])
+
+
+class ReplayIndex(MissionsIndex):
+    def chunks_for_titles(self, titles):
+        return {name: self.page_chunks(name) for name in titles}
+
+
+def test_spoken_item_version_and_followup(tmp_path):
+    from jarvis.player_notes import PlayerNotes
+    notes = PlayerNotes(tmp_path / "player_notes.json")
+    notes.set_craft("Fishing", 10)
+    ix = ReplayIndex(
+        _page("Trick Staff", "weapon type: Staff\nlevel: 1\ndamage: 1"),
+        _page("Trick Staff II", 'weapon type: Staff\nlevel: 2\ndamage: 2\nstats: Hp +1 Mp +1 ; Enchantment "Warp"\n'
+              'charges: 10\nSpecial Events:\nHarvest Festival 2023'),
+        _page("Harvest Festival 2026 Guide", "Get yourself any kind of sweets such as Ginger Cookie and "
+              "trade it to the special Treat NPC:\nTrick Bones\nwear Trick Staff -> get Trick Staff II",
+              "Trick or Treat"),
+        _page("Harvest Festival 2026 Guide", "If going for an item on the right (HQ item), "
+              "wear ONLY THE CORRESPONDING item from the left.", "Trick or Treat"))
+    bot = Answerer(ix, NoLLM(), character=StubChar(INFO()), notes=notes)
+    for q in ("What is the Trick Staff too?", "And what is the version 2 of the Trick Staff?",
+              "Trick Staff, Roman 2.", "Trick Staff II", "What's the Trick Staff two?"):
+        answer = spoken(run(bot, q))
+        assert "Trick Staff II" in answer and "Warp" in answer and "10 charges" in answer
+    assert not spoken(run(bot, "stop talking"))
+    for q in ("how do I unlock it ?", "I wanna get the Trick Staff II how do I do ?"):
+        events = run(bot, q)
+        answer = spoken(events)
+        assert "Trick Staff II" in answer and "Ginger Cookie" in answer and "Trick Bones" in answer
+        assert "Odin" not in answer and "Fishing" not in answer
+        assert "Harvest Festival 2026 Guide" in [s.title for ev in events if isinstance(ev, Detail) for s in ev.sources]
+    assert "level 1" in spoken(run(bot, "What is the Trick Staff?"))
+
+
+def test_unknown_key_does_not_turn_into_a_door():
+    ix = ReplayIndex(_page("Ornamental Door", "Use a different key."), _page("Bronze Key", "Other"))
+    answer = spoken(run(Answerer(ix, NoLLM()), "What's the ornamental key?")).lower()
+    assert "ornamental key" in answer and "door" not in answer and "bronze" not in answer
+
+
+def test_level_advice_uses_main_level_and_confirmed_party_camp():
+    ix = ReplayIndex(
+        _page("EXP Camps", "15-20 | Other | (Other A-1) | Wrong", "Level 10-20"),
+        _page("EXP Camps", "38-41 | Test Zone | (Test Zone E-9) | Unconfirmed", "Verify if viable"),
+        _page("EXP Camps", "38-41 | Crawlers' Nest | (Crawlers' Nest G-9) | Nest Beetle (45-47) | Notes", "Level 30-40"))
+    bot = Answerer(ix, NoLLM(), character=StubChar(INFO()))
+    for q in ("what can i do at my level", "whats the best thing for me to do at my level ?"):
+        answer = spoken(run(bot, q))
+        assert "WHM 39" in answer and "Nest Beetle" in answer and "G-9" in answer
+        assert "party" in answer and "Unconfirmed" not in answer
+    assert "WHM 39" in spoken(run(bot, "What's my level?"))
 
 
 def test_missions_from_current_profile_and_wiki():

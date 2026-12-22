@@ -264,6 +264,22 @@ def test_no_previous_block_for_non_followup(ix):
     assert all("Previous turn:" not in user_msg(llm, i) for i in range(2))
 
 
+def test_changed_topic_isolated_in_translation_and_next_followup(ix, tmp_path):
+    seen = []
+    llm = LLM()
+    llm.chat_json = lambda messages, *args, **kw: seen.append(messages[-1]["content"])
+    notes = PlayerNotes(tmp_path / "notes.json")
+    notes.set_craft("Fishing", 10)
+    bot = mk(ix, llm=llm, notes=notes, router=Router([Passage(C("Joyeuse", "A sword."), 1, 1)]))
+    run(bot, "What's my Fishing level?")
+    run(bot, "Who drops Joyeuse?")
+    assert seen and "Previous turn:" not in seen[-1]
+    assert "Fishing 10" not in user_msg(llm)
+    run(bot, "how do I unlock it?")
+    assert "Who drops Joyeuse?" in user_msg(llm) and "Fishing" not in user_msg(llm)
+    assert notes.get_crafts() == {"Fishing": 10}
+
+
 def test_new_entity_is_not_followup(ix):
     r = Router()
     a = mk(ix, router=r)

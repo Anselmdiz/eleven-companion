@@ -166,6 +166,11 @@ _PRONOUN_FR = re.compile(
 _AND_START = re.compile(r"^\s*(?:and|et|what about|and what about)\b", re.I)
 
 
+def stop_speech(question: str) -> bool:
+    return bool(re.fullmatch(r"(?:please,? )?(?:stop talking|stop speaking|be quiet|shut up)"
+                             r"(?:,? please)?", fold(question).strip(" .!?")))
+
+
 def is_reset(question: str) -> bool:
     return bool(_RESET.match(fold(question)))
 
@@ -185,6 +190,9 @@ def followup_kind(question: str) -> str | None:
     ("is it hard?", "je le trouve où ?"). The caller still requires that the question names
     no entity and no zone. Pure text, well under 1 ms."""
     q = fold(question)
+    if re.fullmatch(r"(?:and )?how (?:do|can|would) i (?:unlock|obtain|get|acquire) (?:it|that|this|one)"
+                    r"(?: on horizon(?:xi)?)?[ .?!]*", q):
+        return "generic"
     if _PRICE_ONLY.match(q):
         return "price"
     for kind, rx in _KINDS:
@@ -367,20 +375,74 @@ _LOW_BUDGET = re.compile(r"(?:(?:don'?t|do not) have (?:a lot of|much|enough|any
                          r"(?:money|gil)|(?:pas|peu) (?:beaucoup )?d'(?:argent|gil)|fauche)", re.I)
 _WALLET = re.compile(r"(?P<verb>i have|i've got|j'ai|set my gil to|mon solde est de|"
                      r"can i afford|can i pay|(?:est-ce que )?je peux payer|puis-je payer) "
-                     r"(?P<number>\d{1,16}|\d{1,3}(?:[ ,]\d{3}){1,4})\s*(?P<scale>[km]?)"
-                     r"\s+(?:gils?|guildes?)")
+                     r"(?P<number>.+?) (?:gils?|guildes?|(?P<misheard>kill))(?:,? bro)?")
+_PURCHASE = re.compile(
+    r"(?:i had (?P<start>.+?) gil,? (?:but |and )?(?:then )?)?"
+    r"i (?:just )?(?:spent |paid |bought [\w' +\-]{1,60}? for )"
+    r"(?P<approx>like |about |around |roughly )?(?P<price>.+?)(?P<unit> gil)?")
 
 
-def wallet_amount(question: str) -> tuple[str, int] | None:
+def _money(text: str) -> int | None:
+    digits = re.fullmatch(r"(\d{1,16}|\d{1,3}(?:[ ,]\d{3}){1,4})\s*([km]?)", text)
+    if digits:
+        return int(re.sub("[ ,]", "", digits[1])) * {"": 1, "k": 1000, "m": 1000000}[digits[2]]
+    if not re.fullmatch(r"[a-z]+(?:[ -][a-z]+)*", text):
+        return None
+    words = text.replace("-", " ").split()
+    if not words or len(words) > 18:
+        return None
+    if words == ["zero"]:
+        return 0
+    # Accept only complete number groups. Never merge unrelated numbers into a balance.
+    total, group, last_scale = 0, 0, 10**9
+    for i, word in enumerate(words):
+        if word == "and" and 0 < i < len(words) - 1 and words[i - 1] in ("hundred", "thousand", "million"):
+            continue
+        if word in ("million", "thousand"):
+            scale = 1000000 if word == "million" else 1000
+            if not group or scale >= last_scale:
+                return None
+            total, group, last_scale = total + group * scale, 0, scale
+        elif word == "hundred" and 1 <= group <= 9:
+            group *= 100
+        else:
+            n = _NUM_WORDS.get(word)
+            if word == "a" and i + 1 < len(words) and words[i + 1] in ("hundred", "thousand", "million"):
+                n = 1
+            if not n or n >= 100 or word in ("pair", "couple", "dozen", "douzaine"):
+                return None
+            tail = group % 100
+            if tail and not (tail >= 20 and tail % 10 == 0 and n < 10):
+                return None
+            group += n
+    return total + group
+
+
+def wallet_amount(question: str, recent_gil: bool = False) -> tuple[str, int] | None:
     """Only an unambiguous standalone declaration can overwrite the saved balance."""
     q = " ".join(fold(question).split()).strip(" .!")
     m = _WALLET.fullmatch(q.rstrip("?").strip())
     if not m:
-        return None
+        buy = _PURCHASE.fullmatch(q)
+        if not buy or not (buy["unit"] or recent_gil or buy["start"]):
+            return None
+        price = _money(buy["price"])
+        if price is None:
+            return None
+        if buy["start"]:
+            start = _money(buy["start"])
+            if start is None or buy["approx"] or price > start:
+                return None
+            return "save", start - price
+        return ("estimate" if buy["approx"] or not buy["unit"] else "spend"), price
     cost = m["verb"].startswith(("can ", "est-ce", "je peux", "puis-je"))
     if not cost and q.endswith("?"):
         return None
-    n = int(m["number"].replace(",", "").replace(" ", "")) * {"": 1, "k": 1000, "m": 1000000}[m["scale"]]
+    n = _money(m["number"])
+    if n is None:
+        return None
+    if m["misheard"]:
+        return ("clarify", n) if recent_gil else None
     return ("cost" if cost else "save", n)
 
 
@@ -811,9 +873,15 @@ class ConversationState:
                 pass
         return out
 
-    def player_lines(self) -> str | None:
+    def player_lines(self, question: str = "") -> str | None:
         """The line for the "Player context:" block: what the player has said, marked so."""
         crafts = self.crafts()
+        if question and not re.search(r"\b(?:craft\w*|synth\w*|recipe\w*|make)\b", fold(question)):
+            words = set(re.findall(r"[a-z]+", fold(question)))
+            relevant = {CRAFT_WORDS[w] for w in words if w in CRAFT_WORDS}
+            if words.intersection({"fish", "catch", "bait", "rod", "lure", "fished"}):
+                relevant.add("Fishing")
+            crafts = {name: lv for name, lv in crafts.items() if name in relevant}
         with self._lock:
             f = self.facts
             parts = []
@@ -838,6 +906,9 @@ class ConversationState:
         """The last PREVIOUS_TURNS turns (question + short spoken answer), <= ~120 tokens."""
         with self._lock:
             turns = list(self._turns)[-PREVIOUS_TURNS:]
+        # Older turns about a different subject should not steer the next pronoun.
+        while len(turns) > 1 and turns[0].entity != turns[-1].entity:
+            turns.pop(0)
         if not turns:
             return None
 

@@ -666,7 +666,7 @@
       }).catch(() => {});
     }
     const t = ev.turn; if (!t || rendered.has(t.id)) return;
-    if (!replaying && /\b(?:gils?|guildes?)\b/i.test(t.question)) refreshProfile();
+    if (!replaying && (t.route === "gil" || /\b(?:gils?|guildes?)\b/i.test(t.question))) refreshProfile();
     rendered.add(t.id);
     keepScroll(() => {
       const node = renderTurn(t, false);

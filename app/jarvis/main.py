@@ -40,6 +40,7 @@ import numpy as np
 from jarvis import bootstrap, performance
 from jarvis.answer import Detail, Done, MapMarks, Say
 from jarvis.config import Config, load_config
+from jarvis.conversation import stop_speech
 from jarvis.logs import configure, get_logger
 
 log = get_logger("main")
@@ -419,6 +420,8 @@ class JarvisApp:
         self.steps: list[str] = []
         self._stop = threading.Event()
         self._turn_lock = threading.Lock()
+        self._chat_lock = threading.Lock()
+        self._typed_cancel = threading.Event()
         self._ollama_down_said = False
         self.ollama_ok = False
         self.cfg: Config | None = None
@@ -1032,6 +1035,7 @@ class JarvisApp:
             set_on_top=self.set_on_top,
             on_settings_changed=self.on_settings_changed,
             ask_text=self.ask_text,
+            prepare_text=self._prepare_text,
             wiki_running=self.wiki_running,
             focus=self.focus,
         )
@@ -1541,28 +1545,43 @@ class JarvisApp:
 
     # -- typed questions
     def ask_text(self, text: str, speak: bool = False) -> None:
-        """POST /ask: the voice pipeline minus STT. Sentences go to the speaker only when
-        speak is True. One turn at a time for voice AND typed questions: refused while the
-        key is held, a voice turn runs, or another typed turn runs; a key press interrupts it."""
+        work = self._prepare_text(text, speak)
+        if work:
+            work()
+
+    def _prepare_text(self, text: str, speak: bool = False):
+        """Reserve the newest message in submission order, before dispatching its worker."""
         if not self.ready or self.ui_answerer is None:
             raise RuntimeError(self.preparing_text("en"))
         session = self.session
-        if session is not None and session.state != "IDLE":
-            raise RuntimeError("A reply is already in progress.")
-        if not self._turn_lock.acquire(blocking=False):
-            raise RuntimeError("A reply is already in progress.")
-        try:
-            self._typed_active = True
-            speak = speak or bool(self.settings().get("always_speak", False))
-            self._ask_locked(text, speak, session)
-        finally:
-            self._typed_active = False
-            self._turn_lock.release()
+        with self._chat_lock:
+            tid = session.turn_id if session else 0
+            voice = session.interrupt_reply() if session else None
+            if not session and self.speaker:
+                self.speaker.stop()
+            self._typed_cancel.set()
+            if stop_speech(text):
+                return None
+            cancel = self._typed_cancel = threading.Event()
 
-    def _ask_locked(self, text: str, speak: bool, session) -> None:
+        def answer():
+            with self._turn_lock:
+                if voice and voice.is_alive():
+                    voice.join(timeout=1)
+                    if voice.is_alive():
+                        raise RuntimeError("The previous voice reply is still stopping.")
+                if cancel.is_set() or (session and session.turn_id != tid):
+                    return
+                self._typed_active = True
+                try:
+                    read = speak or bool(self.settings().get("always_speak", False))
+                    self._ask_locked(text, read, session, tid, cancel)
+                finally:
+                    self._typed_active = False
+        return answer
+
+    def _ask_locked(self, text: str, speak: bool, session, tid: int, cancel: threading.Event) -> None:
         lang = "en"
-        tid = session.turn_id if session is not None else 0
-        cancel = threading.Event()
         finished = threading.Event()
 
         def watch():  # a press starts a new voice turn: this one stops
@@ -1582,7 +1601,9 @@ class JarvisApp:
                     continue
                 if isinstance(ev, Say):
                     if speak:
-                        self.speaker.enqueue(ev.text, ev.lang, tid)
+                        with self._chat_lock:
+                            if not cancel.is_set():
+                                self.speaker.enqueue(ev.text, ev.lang, tid)
                     continue
                 msg = event_message(ev)
                 if msg:

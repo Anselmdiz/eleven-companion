@@ -969,6 +969,9 @@ class Answerer:
         st.begin()
         q = conv.clean_disfluency(question)
         t.question = q
+        if conv.stop_speech(q):
+            t.record = False
+            return
         if conv.is_reset(q):
             st.reset()
             q = conv.strip_reset(q)
@@ -1004,9 +1007,10 @@ class Answerer:
             self._say_only(t, say("pending_expired", lang), t0)
             return
         topic = self_question(q)
-        wallet = conv.wallet_amount(q)
+        recent = st.turns()
+        wallet = conv.wallet_amount(q, recent_gil=bool(recent and recent[-1].route == "gil"))
         name = getattr(self.character, "name", "") or self.cfg.character_name
-        if topic == "gil" or (wallet and name and st.notes is not None):
+        if topic == "gil" or wallet:
             self._wallet_answer(t, name, wallet, t0)
             return
         if topic in ("rank", "nation"):
@@ -1040,7 +1044,10 @@ class Answerer:
         if mission:
             self._self_answer(t, "missions", t0, q, mission)
             return
-        direct = quick.lookup(self.index, q, st.last())
+        if quick.level_advice(q):
+            direct = quick.party_camp(self.index, self._player())
+        else:
+            direct = quick.lookup(self.index, q, st.last())
         if direct:
             t.entity, t.mode, t.passages = direct.title, direct.mode, direct.passages
             t.timings["route_kind"] = "wiki"
@@ -1251,6 +1258,8 @@ class Answerer:
         th.start()
         player = self._player()
         prev = self.conversation.last()
+        if t.entity and prev and t.entity != prev.entity:
+            prev = None
         u = tr.translate(q, t.lang, character_context(player) if player is not None else None,
                          f"{prev.question} (about: {prev.entity})" if prev and prev.entity else None)
         self._save_stats()
@@ -1806,14 +1815,14 @@ class Answerer:
         self._llm_answer(t, q, dated, t0, None, about=prev.entity, map_query="",
                          previous=self.conversation.previous_block(), extra=extra)
 
-    def _player_block(self, player: CharacterInfo | None, extra_line: str | None = None
-                      ) -> str | None:
+    def _player_block(self, player: CharacterInfo | None, extra_line: str | None = None,
+                      question: str = "") -> str | None:
         lines = []
         if player is not None:
             lines.append(character_context(player))
             if extra_line:
                 lines.append(extra_line)
-        stated = self.conversation.player_lines()
+        stated = self.conversation.player_lines(question)
         if stated:
             lines.append(stated)
         return "\n".join(lines) or None
@@ -1911,7 +1920,7 @@ class Answerer:
             # for an unresolved job question, a comparison only when its verdict is certain
             if cmp is not None and (cmp.decisive or not job):
                 cmp_line = cmp.line()
-        block = self._player_block(player, cmp_line)
+        block = self._player_block(player, cmp_line, question)
         if cmp_line is not None or self.conversation.player_lines():
             t.cacheable = False  # character data used, or stated facts in the prompt
         if mode in ("lore", "lore_full"):
@@ -1979,17 +1988,22 @@ class Answerer:
         amount = 0
         if not name or notes is None:
             key = "character_missing" if not name else "gil_failed"
-        elif wallet and wallet[0] == "save":
-            amount = wallet[1]
-            try:
-                notes.set_gil(name, amount)
-                key = "gil_saved"
-            except (OSError, ValueError):
-                key = "gil_failed"
         else:
             balance = notes.get_gil(name)
-            if balance is None:
+            action, value = wallet or ("read", 0)
+            if action == "clarify":
+                key, amount = "gil_clarify", value
+            elif action == "save" or (action == "spend" and balance is not None and balance >= value):
+                amount = value if action == "save" else balance - value
+                try:
+                    notes.set_gil(name, amount)
+                    key = "gil_saved"
+                except (OSError, ValueError):
+                    key = "gil_failed"
+            elif balance is None:
                 key = "gil_unknown"
+            elif action == "estimate" and balance >= value:
+                key, amount = "gil_estimate", balance - value
             elif wallet:
                 amount = abs(balance - wallet[1])
                 key = "gil_enough" if balance >= wallet[1] else "gil_short"

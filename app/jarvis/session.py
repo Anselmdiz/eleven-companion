@@ -22,6 +22,7 @@ from typing import Callable
 import numpy as np
 
 from jarvis.answer import Detail, Done, MapMarks, Say
+from jarvis.conversation import stop_speech
 from jarvis.logs import get_logger
 
 log = get_logger(__name__)
@@ -101,6 +102,18 @@ class Session:
             self._key_down = False
             tid = self.turn_id
         self._cmds.put(("release", tid))
+
+    def interrupt_reply(self) -> threading.Thread | None:
+        """Stop the voice queue immediately. Drain the old turn before publishing the next."""
+        with self._lock:
+            if self._key_down or self._state == LISTENING:
+                raise RuntimeError("A recording is already in progress.")
+            self._cancel.set()
+            self.speaker.stop()
+            self._idle()
+            thread = self._thread
+        self._flush()
+        return thread
 
     def join(self, timeout: float = 5.0) -> None:
         """Wait until the worker is idle and the current turn's thread ended (tests, shutdown).
@@ -305,7 +318,10 @@ class Session:
         text = self._respelled((tr.text or "").strip())
         with self._lock:
             current = self._current(tid) and not cancel.is_set()
-            if current and not text:
+            if current and stop_speech(text):
+                self._idle()  # the press already stopped playback
+                current = False
+            elif current and not text:
                 peak = float(np.max(np.abs(audio))) if audio.size else 0.0
                 log.info("empty_input (empty transcript, stt %d ms, %.1f s, peak=%.3f)", stt_ms,
                          audio.size / self.sample_rate, peak)
