@@ -17,7 +17,7 @@ import httpx
 from nacl.exceptions import BadSignatureError
 from nacl.signing import VerifyKey
 
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 PUBLIC_KEY = "0825c59e8d7655e933711718d9c40478ebf04cf37841eae68a93ef3530a58f4f"
 RELEASES = "https://github.com/Anselmdiz/eleven-companion/releases"
 INSTALLER = "ElevenCompanionSetup.exe"
