@@ -1,4 +1,4 @@
-import io
+from base64 import b64decode
 import json
 import time
 from types import SimpleNamespace
@@ -6,7 +6,9 @@ from types import SimpleNamespace
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image
+import numpy as np
+
+from jarvis.ui import raster
 
 from jarvis.player_notes import PlayerNotes
 from jarvis.tools.character import CharacterInfo
@@ -50,14 +52,14 @@ class FakeApi:
 
 def sprite_fixture():
     """3 cols x 2 rows, cell 36, icon 32, gutter 2; each icon a flat distinct colour."""
-    sheet = Image.new("RGBA", (3 * 36, 2 * 36), (0, 0, 0, 0))
+    sheet = np.zeros((2 * 36, 3 * 36, 4), dtype=np.uint8)
     colours = {(1, 1): (200, 10, 10, 255), (0, 0): (10, 200, 10, 255)}
     for (cx, cy), col in colours.items():
-        sheet.paste(Image.new("RGBA", (32, 32), col), (cx * 36 + 2, cy * 36 + 2))
-    buf = io.BytesIO(); sheet.save(buf, "PNG")
+        x, y = cx * 36 + 2, cy * 36 + 2
+        sheet[y:y + 32, x:x + 32] = col
     index = {"cols": 3, "iconSize": 32, "cellSize": 36, "gutter": 2,
              "sprites": {"100": ["items-0", 1, 1], "101": ["items-0", 0, 0]}}
-    return index, buf.getvalue()
+    return index, raster.png(sheet)
 
 
 def icon_store(tmp_path, clock=None, counter=None):
@@ -136,17 +138,15 @@ def test_character_portrait(tmp_path):
     seen = []
     def handler(req):
         seen.append(req.url.path)
-        sheet = Image.new("RGB", (50, 50))
-        sheet.paste((50, 120, 25), (10, 0, 20, 10))
-        buf = io.BytesIO()
-        sheet.save(buf, "WEBP", lossless=True)
-        return httpx.Response(200, content=buf.getvalue())
+        # Lossless 50x50 WebP with one green tile in the second column.
+        sheet = b64decode("UklGRjAAAABXRUJQVlA4TCMAAAAvMUAMAA8weCMzGfMfeFAagBBkA/vvqoncEyP6PwEQ4XFvCQA=")
+        return httpx.Response(200, content=sheet)
 
     store = IconStore(tmp_path / "icons", client=httpx.Client(transport=httpx.MockTransport(handler)))
     client = make(tmp_path, icon_store=store)
     assert client.get("/portraits/invalid.png").status_code == 404
-    face = Image.open(io.BytesIO(client.get("/portraits/Hm1b.png").content))
-    assert face.size == (10, 10) and face.getpixel((5, 5))[:3] == (50, 120, 25)
+    face = raster.decode(client.get("/portraits/Hm1b.png").content, 10, 10)
+    assert face.shape == (10, 10, 4) and tuple(face[5, 5, :3]) == (50, 120, 25)
     assert seen == ["/sprites/faces-Hm.webp"]
 
 
@@ -205,12 +205,12 @@ def test_icon_crop_from_fixture_sprite(tmp_path):
     c = make(tmp_path)
     r = c.get("/icons/100.png")
     assert r.status_code == 200 and r.headers["content-type"] == "image/png"
-    im = Image.open(io.BytesIO(r.content)).convert("RGBA")
-    assert im.size == (32, 32)
-    assert im.getpixel((16, 16)) == (200, 10, 10, 255)
-    assert im.getpixel((0, 0)) == (200, 10, 10, 255)  # the crop starts after the gutter
-    im2 = Image.open(io.BytesIO(c.get("/icons/101.png").content)).convert("RGBA")
-    assert im2.getpixel((5, 5)) == (10, 200, 10, 255)
+    im = raster.decode(r.content, 32, 32)
+    assert im.shape == (32, 32, 4)
+    assert tuple(im[16, 16]) == (200, 10, 10, 255)
+    assert tuple(im[0, 0]) == (200, 10, 10, 255)  # the crop starts after the gutter
+    im2 = raster.decode(c.get("/icons/101.png").content, 32, 32)
+    assert tuple(im2[5, 5]) == (10, 200, 10, 255)
 
 
 def test_icon_unknown_placeholder(tmp_path):
@@ -218,7 +218,7 @@ def test_icon_unknown_placeholder(tmp_path):
     r = c.get("/icons/999999.png")
     assert r.status_code == 200 and r.headers["content-type"] == "image/png"
     assert r.headers.get("x-jarvis-icon") == "placeholder"
-    assert Image.open(io.BytesIO(r.content)).size == (32, 32)
+    assert raster.decode(r.content, 32, 32).shape == (32, 32, 4)
 
 
 def test_icon_bad_id(tmp_path):
@@ -345,12 +345,11 @@ def test_oversized_sheet_refused(tmp_path):
 
 def test_sheet_with_huge_dimensions_refused(tmp_path):
     index, _ = sprite_fixture()
-    big = io.BytesIO()
-    Image.new("L", (3000, 40)).save(big, "PNG")
+    big = raster.png(np.zeros((40, 3000, 4), dtype=np.uint8))
     def h(req):
         if req.url.path.endswith("/items/sprites"):
             return httpx.Response(200, json=index)
-        return httpx.Response(200, content=big.getvalue())
+        return httpx.Response(200, content=big)
     st = _store(tmp_path, h)
     assert st.icon_png(100) is None
 

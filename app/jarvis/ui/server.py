@@ -1275,18 +1275,12 @@ def start_in_thread(app: FastAPI, port: int, timeout: float = 10.0):
 
 # ---- demo (manual check on the Mac) ---------------------------------------------------------
 def _demo_map(dirpath: Path) -> dict:
-    """Draws a fake zone map (no game asset needed)."""
-    from PIL import Image, ImageDraw
+    """Copies a synthetic zone map (no game asset needed)."""
+    import shutil
+
+    fixture = Path(__file__).parent / "static" / "demo-map.png"
+    shutil.copyfile(fixture, dirpath / "west_ronfaure.png")
     w = h = 512
-    img = Image.new("RGB", (w, h), (58, 74, 52))
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, w, 40], fill=(40, 70, 120))  # moat
-    d.polygon([(0, 300), (180, 260), (260, 330), (512, 280), (512, 512), (0, 512)], fill=(70, 90, 60))
-    d.line([(256, 0), (240, 200), (300, 380), (280, 512)], fill=(150, 130, 90), width=10)
-    d.ellipse([140, 330, 230, 400], fill=(40, 80, 140))  # pond
-    for x, y in [(60, 120), (400, 150), (380, 420), (90, 440)]:
-        d.ellipse([x, y, x + 50, y + 40], fill=(35, 60, 35))
-    img.save(dirpath / "west_ronfaure.png")
     return {"image_url": "/map-images/west_ronfaure.png", "box": [0, 0, w, h], "cols": 16, "rows": 16}
 
 
@@ -1340,12 +1334,12 @@ def _demo_events(bus: PublishBus) -> None:
 
 def _demo_character(tmp: Path) -> dict:
     """Synthetic character, bazaar, item facts and a generated sprite sheet: no network."""
-    import io
     import types
     from dataclasses import dataclass
 
     import httpx
-    from PIL import Image, ImageDraw
+    import numpy as np
+    from jarvis.ui import raster
 
     from jarvis.tools.character import CharacterInfo
 
@@ -1373,17 +1367,18 @@ def _demo_character(tmp: Path) -> dict:
             [BazaarOffer(450, 12, "Port Jeuno", True), BazaarOffer(300, 1, "Port Jeuno", False)]
             if name == "Moat Carp" else []))
     # sprite sheet: one flat coloured square per item
-    sprites, sheet = {}, Image.new("RGBA", (16 * 36, 36), (0, 0, 0, 0))
-    d = ImageDraw.Draw(sheet)
+    sprites, sheet = {}, np.zeros((36, 16 * 36, 4), dtype=np.uint8)
+    y, x = np.ogrid[:32, :32]
+    mask = (x - x.clip(6, 25)) ** 2 + (y - y.clip(6, 25)) ** 2 <= 6 ** 2
     for n, iid in enumerate(sorted(set(ids.values()) | {4401, 4431})):
-        d.rounded_rectangle((n * 36 + 2, 2, n * 36 + 33, 33), 6, fill=(60 + n * 20, 120, 220 - n * 15, 255))
+        sheet[2:34, n * 36 + 2:n * 36 + 34][mask] = (60 + n * 20, 120, 220 - n * 15, 255)
         sprites[str(iid)] = ["items-0", n, 0]
-    buf = io.BytesIO(); sheet.save(buf, "PNG")
+    image = raster.png(sheet)
     index = {"cols": 16, "iconSize": 32, "cellSize": 36, "gutter": 2, "sprites": sprites}
     def handler(req):
         if req.url.path.endswith("/items/sprites"):
             return httpx.Response(200, json=index)
-        return httpx.Response(200, content=buf.getvalue())
+        return httpx.Response(200, content=image)
     store = IconStore(tmp / "icons", client=httpx.Client(transport=httpx.MockTransport(handler)))
     rows = {"rows": [{"name": "moat_carp", "itemid": 4401, "quantity": 12, "bazaar": 450},
                      {"name": "bunch_of_san_dorian_grapes", "itemid": 4431, "quantity": 4, "bazaar": 10}],

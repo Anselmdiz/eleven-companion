@@ -6,8 +6,8 @@ server, the session and the tray run in other threads.
 from __future__ import annotations
 
 import sys
-from pathlib import Path
 
+from jarvis.brand import ICO
 from jarvis.logs import get_logger
 
 log = get_logger(__name__)
@@ -35,7 +35,6 @@ def open_window(url: str, title: str = "Eleven Companion", on_top: bool = False,
 
 
 APP_ID = "ElevenCompanion.Desktop"
-ICO = Path(__file__).resolve().parent / "static" / "brand" / "jarvis.ico"
 
 
 def set_app_id(platform: str = sys.platform) -> bool:

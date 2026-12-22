@@ -13,8 +13,8 @@ ddgs>=9.0
 fastapi>=0.110
 uvicorn>=0.29
 pywebview>=5.0
-pystray>=0.19
-pillow>=10.0
+av>=19.1.0
+pythonnet>=3; sys_platform == "win32"
 beautifulsoup4>=4.12
 tomlkit>=0.12
 pycaw>=20230407; sys_platform == "win32"

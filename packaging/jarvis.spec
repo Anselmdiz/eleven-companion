@@ -37,7 +37,7 @@ hiddenimports = [
     "jarvis.main", "diag.diagnose",
     "uvicorn.logging", "uvicorn.loops.auto", "uvicorn.protocols.http.auto",
     "uvicorn.protocols.websockets.auto", "uvicorn.lifespan.on",
-    "pystray._win32", "webview.platforms.winforms", "webview.platforms.edgechromium",
+    "clr", "webview.platforms.winforms", "webview.platforms.edgechromium",
     "pycaw.pycaw", "comtypes.client",
 ]
 
@@ -71,7 +71,7 @@ a = Analysis(
     datas=datas,
     hiddenimports=hiddenimports,
     runtime_hooks=[str(HERE / "worker_defaults.py")],
-    excludes=["tkinter", "pytest", "nvidia"],
+    excludes=["PIL", "pystray", "tkinter", "pytest", "nvidia"],
     noarchive=False,
 )
 
@@ -109,6 +109,6 @@ exe = EXE(
     name="Eleven Companion",
     console=CONSOLE,        # False: windowed; logs go to %LOCALAPPDATA%\Eleven Companion\logs
     upx=False,              # UPX corrupts CUDA DLLs
-    icon=str(APP / "jarvis" / "ui" / "static" / "brand" / "jarvis.ico"),  # python -m jarvis.brand
+    icon=str(APP / "jarvis" / "ui" / "static" / "brand" / "jarvis.ico"),
 )
 coll = COLLECT(exe, a.binaries, a.datas, upx=False, name="Eleven Companion")

@@ -49,6 +49,13 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdi
 Source: "..\app\config.toml"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [InstallDelete]
+; The 1.4 runtime shipped these extensions. Leave other files and user data alone.
+Type: files; Name: "{app}\_internal\PIL\_avif.cp312-win_amd64.pyd"
+Type: files; Name: "{app}\_internal\PIL\_imaging.cp312-win_amd64.pyd"
+Type: files; Name: "{app}\_internal\PIL\_imagingcms.cp312-win_amd64.pyd"
+Type: files; Name: "{app}\_internal\PIL\_imagingft.cp312-win_amd64.pyd"
+Type: files; Name: "{app}\_internal\PIL\_imagingtk.cp312-win_amd64.pyd"
+Type: files; Name: "{app}\_internal\PIL\_webp.cp312-win_amd64.pyd"
 Type: files; Name: "{autoprograms}\Eleven Companion.lnk"; Check: IsPreviousShortcut('{autoprograms}\Eleven Companion.lnk')
 Type: files; Name: "{autoprograms}\Eleven Companion (admin).lnk"; Check: IsPreviousShortcut('{autoprograms}\Eleven Companion (admin).lnk')
 Type: files; Name: "{autodesktop}\Eleven Companion.lnk"; Check: IsPreviousShortcut('{autodesktop}\Eleven Companion.lnk')

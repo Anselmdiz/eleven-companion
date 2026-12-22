@@ -67,7 +67,7 @@ def test_build_bat():
 
 def test_requirements_have_runtime_deps():
     req = (APP / "requirements.txt").read_text(encoding="utf-8").lower()
-    for dep in ("fastapi", "uvicorn", "pywebview", "pystray", "pillow", "tomlkit", "pycaw", "pyinstaller"):
+    for dep in ("fastapi", "uvicorn", "pywebview", "av", "pythonnet", "tomlkit", "pycaw", "pyinstaller"):
         assert re.search(rf"^{dep}\b", req, re.M), dep
     assert "nvidia-cudnn-cu12==9.*" in req and "nvidia-cublas-cu12==12.*" in req
     assert re.search(r"^pycaw.*sys_platform\s*==\s*\"win32\"", req, re.M)
@@ -171,3 +171,32 @@ def test_public_branding():
     assert "ELEVEN COMPANION" in (static / "app.js").read_text(encoding="utf-8")
     assert 'name="Eleven Companion"' in (PKG / "jarvis.spec").read_text(encoding="utf-8")
     assert "Eleven Companion.exe" in (PKG / "setup.iss").read_text(encoding="utf-8")
+
+
+def test_no_pillow_or_pystray_in_build_or_dev_dependencies():
+    import ast
+
+    for dep in ("requirements.txt", "constraints.txt", "requirements-dev.txt"):
+        text = (APP / dep).read_text(encoding="utf-8").lower()
+        assert not re.search(r"^(pillow|pystray)\b", text, re.M)
+    for folder in ("jarvis", "tests", "diag"):
+        for path in (APP / folder).rglob("*.py"):
+            tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom):
+                    names = [node.module or ""]
+                elif isinstance(node, ast.Import):
+                    names = [a.name for a in node.names]
+                else:
+                    continue
+                assert not any(n.split(".")[0] in ("PIL", "pystray") for n in names), path
+    spec = (PKG / "jarvis.spec").read_text(encoding="utf-8")
+    assert '"PIL"' in spec and '"pystray"' in spec and 'pystray._win32' not in spec
+
+
+def test_update_removes_only_obsolete_pillow_extensions():
+    script = (PKG / "setup.iss").read_text(encoding="utf-8")
+    cleanup = [line for line in script.splitlines() if "\\_internal\\PIL\\" in line]
+    assert cleanup and all(line.startswith("Type: files;") and line.endswith('.pyd"') for line in cleanup)
+    for module in ("_imaging", "_imagingcms", "_imagingft", "_imagingtk", "_avif", "_webp"):
+        assert any("\\" + module + "." in line for line in cleanup)

@@ -342,14 +342,14 @@ def test_tray_menu_items():
     assert calls == ["open", "p", "d", "q"]
 
 
-def test_tray_icon_image_builds_without_display():
-    from jarvis.tray import icon_image
-    active, paused = icon_image(False), icon_image(True)
-    assert active.size == paused.size == (64, 64)
-    # Check the opaque core, away from the antialiased tip of the crystal.
-    assert paused.getpixel((32, 32))[3] == 255
-    assert paused.getpixel((0, 0))[3] == 0
-    assert active.getchannel("A").tobytes() == paused.getchannel("A").tobytes()
+def test_tray_pause_label_tracks_external_changes():
+    from jarvis.tray import menu_items
+
+    paused = False
+    label = menu_items(None, None, None, None, lambda: paused)[1][0]
+    assert label() == "Pause"
+    paused = True
+    assert label() == "Resume"
 
 
 def test_autostart_writes_hkcu_run_key():

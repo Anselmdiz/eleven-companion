@@ -1,4 +1,4 @@
-"""Item icons for the Personnage tab, served from 127.0.0.1 (never hotlinked).
+"""Item icons for the Character tab, served from 127.0.0.1 (never hotlinked).
 
 The official site draws icons from sprite sheets: an index (public API
 ``items/sprites``: cols, iconSize, cellSize, gutter, sprites[itemid] = [sheet, col, row])
@@ -8,7 +8,6 @@ and the stale cache keeps serving). Each icon is cropped from its sheet on deman
 """
 from __future__ import annotations
 
-import io
 import json
 import re
 import threading
@@ -18,10 +17,11 @@ from pathlib import Path
 from typing import Callable
 
 import httpx
-from PIL import Image
+import numpy as np
 
 from jarvis.logs import get_logger
 from jarvis.settings import _atomic_write
+from jarvis.ui import raster
 
 log = get_logger(__name__)
 
@@ -40,14 +40,10 @@ _SHEET = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 
 def placeholder_png(size: int = 32) -> bytes:
     """A neutral dark empty slot."""
-    im = Image.new("RGBA", (size, size), (34, 41, 51, 255))
-    px = im.load()
-    for i in range(size):
-        for j in (0, size - 1):
-            px[i, j] = px[j, i] = (58, 68, 82, 255)
-    buf = io.BytesIO()
-    im.save(buf, "PNG")
-    return buf.getvalue()
+    pixels = np.empty((size, size, 4), dtype=np.uint8)
+    pixels[:] = (34, 41, 51, 255)
+    pixels[[0, -1], :] = pixels[:, [0, -1]] = (58, 68, 82, 255)
+    return raster.png(pixels)
 
 
 class _TooBig(Exception):
@@ -68,7 +64,7 @@ class IconStore:
         self._meta_lock = threading.Lock()
         self._sheet_locks: dict[str, threading.Lock] = {}
         self._index: dict | None = None
-        self._sheets: OrderedDict[str, Image.Image] = OrderedDict()
+        self._sheets: OrderedDict[str, np.ndarray] = OrderedDict()
         self._crops: OrderedDict[int, bytes] = OrderedDict()
         self._fail_until: dict[str, float] = {}
         self._meta_cache: dict | None = None
@@ -174,20 +170,18 @@ class IconStore:
                     self._index = idx
             return idx
 
-    def _decode(self, path: Path) -> Image.Image | None:
+    def _decode(self, path: Path, data: bytes | None = None) -> np.ndarray | None:
         try:
-            im = Image.open(path)
-            if im.width > MAX_SHEET_W or im.height > MAX_SHEET_H:
-                log.warning("sprite sheet %s too large: %s", path.name, im.size)
-                return None
-            im = im.convert("RGBA")
-            im.load()
-            return im
-        except (Image.DecompressionBombError, OSError, ValueError) as e:
+            if data is None:
+                if path.stat().st_size > SHEET_MAX_BYTES:
+                    return None
+                data = path.read_bytes()
+            return raster.decode(data, MAX_SHEET_W, MAX_SHEET_H)
+        except (ValueError, OSError, IndexError, EOFError) as e:
             log.info("sprite sheet %s unreadable: %s", path.name, e)
             return None
 
-    def _load_sheet(self, sheet: str) -> Image.Image | None:
+    def _load_sheet(self, sheet: str) -> np.ndarray | None:
         if not _SHEET.fullmatch(sheet):
             return None
         with self._state:
@@ -206,18 +200,8 @@ class IconStore:
             if self._stale(key, path) and not self._backed_off("sheets") and not self._backed_off(key):
                 url = SHEET_URL.format(sheet=sheet).removesuffix(".png") + suffix
                 data = self._fetch(url, SHEET_MAX_BYTES)
-                ok = False
-                if data:
-                    try:
-                        probe = Image.open(io.BytesIO(data))
-                        if probe.width <= MAX_SHEET_W and probe.height <= MAX_SHEET_H:
-                            probe.verify()
-                            ok = True
-                        else:
-                            log.warning("sprite sheet %s too large: %s", sheet, probe.size)
-                    except (Image.DecompressionBombError, OSError, ValueError, SyntaxError) as e:
-                        log.info("bad sprite sheet %s: %s", sheet, e)
-                if ok:
+                im = self._decode(path, data) if data else None
+                if im is not None:
                     self.dir.mkdir(parents=True, exist_ok=True)
                     tmp = path.with_suffix(suffix + ".tmp")
                     tmp.write_bytes(data)
@@ -227,7 +211,8 @@ class IconStore:
                     self._back_off(key, RETRY_S)
                     if suffix == ".png":  # missing portraits must not block equipment icons
                         self._back_off("sheets", HOST_BACKOFF_S)
-            im = self._decode(path)
+            if im is None:
+                im = self._decode(path)
             if im is None:
                 return None
             with self._state:
@@ -243,15 +228,13 @@ class IconStore:
         if not match:
             return None
         image = self._load_sheet("faces-" + match[1])
-        if image is None or image.width != image.height or image.width % 5:
+        if image is None or image.shape[1] != image.shape[0] or image.shape[1] % 5:
             return None
         variant = match[2]
         cell = 24 if variant == "9c" else (int(variant[0]) - 1) * 3 + "abc".index(variant[1])
-        size = image.width // 5
+        size = image.shape[1] // 5
         x, y = cell % 5 * size, cell // 5 * size
-        buf = io.BytesIO()
-        image.crop((x, y, x + size, y + size)).save(buf, "PNG")
-        return buf.getvalue()
+        return raster.png(image[y:y + size, x:x + size])
 
     def icon_png(self, itemid: int) -> bytes | None:
         """The item's icon as PNG bytes, or None when unknown/unavailable."""
@@ -274,11 +257,9 @@ class IconStore:
             cell = int(idx.get("cellSize", icon))
             gut = int(idx.get("gutter", (cell - icon) // 2))
             x, y = int(pos[1]) * cell + gut, int(pos[2]) * cell + gut
-            if x < 0 or y < 0 or x + icon > sheet.width or y + icon > sheet.height:
+            if x < 0 or y < 0 or x + icon > sheet.shape[1] or y + icon > sheet.shape[0]:
                 return None
-            buf = io.BytesIO()
-            sheet.crop((x, y, x + icon, y + icon)).save(buf, "PNG")
-            data = buf.getvalue()
+            data = raster.png(sheet[y:y + icon, x:x + icon])
             with self._state:
                 self._crops[itemid] = data
                 while len(self._crops) > CROP_LRU:

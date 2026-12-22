@@ -289,7 +289,7 @@ def _default_focus() -> None:
 
 
 def _default_tray(app):
-    """Windows only (pystray needs the main thread on macOS, where the window has it)."""
+    """Windows notification area."""
     if sys.platform != "win32":
         return None
     from jarvis import tray
@@ -1478,9 +1478,8 @@ class JarvisApp:
                 log.info("map image for %s not downloaded: %s", zone, e)
                 return None
         try:
-            from PIL import Image
-            with Image.open(local) as im:
-                w, h = im.size
+            from jarvis.ui.raster import map_size
+            w, h = map_size(local)
         except Exception as e:  # noqa: BLE001
             log.info("map image for %s unreadable: %s", zone, e)
             return None
