@@ -1054,6 +1054,12 @@ class JarvisApp:
             wiki_index=self.index, price_client=self.prices,
             character_provider=lambda: self.character)
         self.app.state.jarvis_quit = self.quit
+        if self.deps.background:
+            from jarvis.achievement_alerts import Alerts, monitor
+            state = self.app.state
+            state.alerts = Alerts(state, self.settings, cfg.data_dir, self.publish, self.turn_running, self._stop)
+            self._bg("achievement-alerts", state.alerts.run)
+            self._bg("achievement-monitor", lambda: monitor(state.achievements, self._stop.wait, state.alerts.update))
         port = self.port_override if self.port_override is not None else cfg.ui_port
         last: Exception | None = None
         for p in range(port, port + 10):

@@ -70,6 +70,9 @@ SCHEMA: dict[str, Field] = {
     "always_speak": Field(bool, False),  # typed questions and page buttons answered aloud too
     "achievement_voice": Field(bool, True),
     "achievement_banner": Field(bool, True),
+    "achievement_overlay": Field(bool, True),
+    "achievement_chime": Field(bool, True),
+    "achievement_corner": Field(str, "bottom-right", choices=("top-left", "top-right", "bottom-left", "bottom-right")),
     "ai_understanding": Field(bool, True),  # step 3: the AI translates questions and uses tools  # typed questions and page buttons answered aloud too
     "psxi_token": Field(str, "", secret=True),
     "character_name": Field(str, ""),

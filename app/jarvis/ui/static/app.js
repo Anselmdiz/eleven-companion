@@ -977,6 +977,8 @@
     error_clear: () => $("error").classList.add("hidden"),  // e.g. Ollama came back
     wiki_status: wikiStatus,
     paused: (ev) => setPaused(!!ev.paused),
+    achievement_update: () => achievements.open(),
+    achievement_banner: ev => achievements.banner(ev.item, ev.preview),
     pull: onPull,
     setup: onSetup,
     diag_start: () => { diagLines = []; $("diag-out").textContent = ""; $("diag-state").textContent = "in progress…"; },

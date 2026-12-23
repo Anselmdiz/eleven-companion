@@ -45,7 +45,7 @@ Open **Help** in the app to search this guide offline. Questions and replies are
 
 ## Achievements in the development version
 
-Open **Achievements** to preview a banner and voice alert without an account. [Setup and controls](app/docs/help.md#achievements) cover linking HorizonXI to RetroAchievements, syncing the base game and three expansions, and following local guides and Atlas links. The optional sync sends your RetroAchievements username and Web API key to RetroAchievements. Keep the key private. Check [HorizonXI's third-party tool rules](https://horizonxi.com/rules) before use during play.
+Open **Achievements** to preview animated Windows banners, chimes and voice alerts without an account. While the app runs, it checks for recent unlocks every 30 seconds and can flag level and rank milestones that still appear locked. [Setup and controls](app/docs/help.md#achievements) cover linking HorizonXI to RetroAchievements, syncing the base game and three expansions, and following local guides and Atlas links. The optional sync sends your RetroAchievements username and Web API key to RetroAchievements. Keep the key private. Check [HorizonXI's third-party tool rules](https://horizonxi.com/rules) before use during play.
 
 ## Performance settings
 

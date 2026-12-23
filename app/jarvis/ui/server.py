@@ -1102,7 +1102,8 @@ def create_app(hooks: UiHooks, publish_bus: PublishBus, config_path: Path | None
                 rest = set()
             except Exception as e:  # noqa: BLE001
                 log.warning("on_settings_changed failed: %s", e)
-        live_free = {"map_grid_cols", "map_grid_rows", "achievement_voice", "achievement_banner"}
+        live_free = {"map_grid_cols", "map_grid_rows", "achievement_voice", "achievement_banner",
+                     "achievement_overlay", "achievement_chime", "achievement_corner"}
         applied.extend(sorted(rest & live_free))
         pending.extend(sorted(rest - live_free))
         return {"settings": s, "applied": sorted(set(applied)), "pending": sorted(set(pending)),

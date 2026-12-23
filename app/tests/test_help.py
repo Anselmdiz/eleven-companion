@@ -112,6 +112,7 @@ def _ui_labels(md: str) -> set[str]:
 
 def test_help_ui_labels_exist():
     src = INDEX.read_text(encoding="utf-8") + APP_JS.read_text(encoding="utf-8")
+    src += APP_JS.with_name("achievements.js").read_text(encoding="utf-8")
     src = src.replace("&amp;", "&")
     text = HELP_DOC.read_text(encoding="utf-8")
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)

@@ -33,6 +33,22 @@
 #ra-form input {display:block;width:100%;min-width:0;margin-top:5px}
 .ra-spacer {flex:1}
 .ra-options {gap:9px}
+.ra-options .ra-line {gap:10px 15px}
+.ra-options .ra-line + .ra-line {margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.ra-options select {width:auto;margin:0;font-size:14px}
+.ra-options span,.ra-options small {font-size:13px;color:var(--muted)}
+.ra-options small {display:block;margin-top:8px}
+#ra-example-1 {color:#76e3ff}
+#ra-example-2 {color:#d4acff}
+#ra-example-3 {color:#ffe197}
+#ra-pending {border:1px solid #ffc96a69;background:#241e19eb;border-radius:12px;padding:14px 18px;font-size:14px}
+#ra-pending strong {color:#ffda8c}
+#ra-pending p {margin:6px 0}
+#ra-pending .ra-line {margin-top:10px}
+#ra-pending .btn {padding:6px 10px;font-size:14px}
+#ra-alert[data-corner^="top"] {top:26px;bottom:auto}
+#ra-alert[data-corner$="left"] {left:26px;right:auto}
+#ra-alert.ra-rare {--shine:#d4acff;background:linear-gradient(110deg,#422c69,#1d1833)}
 .ra-options label,.ra-options button,.ra-links button,.ra-options strong {font-size:14px;gap:5px}
 .ra-options .btn,.ra-links .btn {padding:6px 11px}
 #ra-goal button {width:100%;padding:12px 16px}

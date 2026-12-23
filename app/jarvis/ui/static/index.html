@@ -132,15 +132,29 @@
       <p class="muted small">Saved locally in secrets.toml. Sync sends these two fields to RetroAchievements only. Disconnect clears this connection and its local progress. Your game account stays linked.</p>
       <p class="muted small">Check <a href="https://horizonxi.com/rules" target="_blank" rel="noopener">HorizonXI’s rules</a> before using third-party tools during play. This app does not interact with the game.</p>
     </details>
-    <div class="ra-box ra-line ra-options">
-      <strong>Notifications</strong>
-      <label><input id="ra-pop" type="checkbox" checked>In-app banner</label>
-      <label><input id="ra-sound" type="checkbox" checked>Voice</label>
-      <span class="ra-spacer"></span>
-      <button class="btn" id="ra-example-1">Preview · 5 pts</button>
-      <button class="btn" id="ra-example-2">Preview · 25 pts</button>
+    <div class="ra-box ra-options">
+      <div class="ra-line">
+        <strong>Notifications</strong>
+        <label><input id="ra-pop" type="checkbox" checked>Banner</label>
+        <label><input id="ra-overlay" type="checkbox" checked>Over other windows</label>
+        <label><input id="ra-chime" type="checkbox" checked>Chime</label>
+        <label><input id="ra-sound" type="checkbox" checked>Voice</label>
+      </div>
+      <div class="ra-line">
+        <select id="ra-corner" aria-label="Banner position">
+          <option value="top-left">Top left</option><option value="top-right">Top right</option>
+          <option value="bottom-left">Bottom left</option><option value="bottom-right" selected>Bottom right</option>
+        </select>
+        <span class="ra-spacer"></span>
+        <span>Preview</span>
+        <button class="btn" id="ra-example-1">Common</button>
+        <button class="btn" id="ra-example-2">Rare</button>
+        <button class="btn" id="ra-example-3">Legendary</button>
+      </div>
+      <small>Desktop banners appear on your main screen, including over other apps. Use windowed or borderless mode. Previews use fictional data.</small>
     </div>
     <div id="ra-library" class="hidden">
+      <div id="ra-pending" class="hidden"></div>
       <div id="ra-goal"></div>
       <div class="ra-line ra-tools">
         <input id="ra-search" type="text" placeholder="Search goals or locations…" aria-label="Search achievements">

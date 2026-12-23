@@ -2,16 +2,25 @@
 window.initAchievements = function ({$, api, esc, toast, token, quiet, quest, map}) {
   const alert = $("ra-alert"), account = $("ra-account");
   const sound = $("ra-sound"), pop = $("ra-pop"), status = $("ra-status");
+  const overlay = $("ra-overlay"), chime = $("ra-chime"), corner = $("ra-corner");
   let data, selected = 0, busy = false, timer, audio, generation = 0, queue = [];
   const medal = '<svg class="ra-medal" viewBox="0 0 64 64" aria-hidden="true">' +
     '<path d="M17 7h30v13c0 12-6 19-15 19S17 32 17 20ZM16 12H6c0 13 4 18 15 18m26-18h11c0 13-4 18-15 18M32 40v10m-11 5h22M25 51h14"/>' +
     '<path fill="currentColor" stroke="none" d="m32 12 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/></svg>';
-  for (const [box, key] of [[sound,"achievement_voice"], [pop,"achievement_banner"]]) {
+  for (const [box, key] of [[sound,"achievement_voice"], [pop,"achievement_banner"],
+    [overlay,"achievement_overlay"], [chime,"achievement_chime"], [corner,"achievement_corner"]]) {
     box.onchange = async () => {
       if (!box.checked && box === sound) stop();
       box.disabled = true;
-      try { await api("POST", "/settings", {[key]:box.checked}); }
-      catch (e) { box.checked = !box.checked; toast("Could not save notification preferences."); }
+      try {
+        const value = box === corner ? box.value : box.checked;
+        await api("POST", "/settings", {[key]:value});
+        if (box === corner) box.defaultValue = value;
+      } catch (e) {
+        if (box === corner) box.value = box.defaultValue;
+        else box.checked = !box.checked;
+        toast("Could not save notification preferences.");
+      }
       finally { box.disabled = false; }
     };
   }
@@ -34,7 +43,7 @@ window.initAchievements = function ({$, api, esc, toast, token, quiet, quest, ma
       if (ticket === generation) { stop(); toast("Voice unavailable. Check your voice settings."); }
     }
   }
-  function notify(item, example = false) {
+  function notify(item, example = false, desktop = false) {
     clearTimeout(timer);
     stop();
     alert.className = "hidden";
@@ -43,16 +52,24 @@ window.initAchievements = function ({$, api, esc, toast, token, quiet, quest, ma
         (example ? 'Preview · ' : '') + 'Achievement unlocked</small><strong>' +
         esc(item.title) + '</strong></div><b>+' + esc(item.points) + ' pts</b>';
       void alert.offsetWidth;
-      alert.className = item.points >= 20 ? "ra-gold" : "ra-blue";
+      alert.dataset.corner = corner.value;
+      alert.className = item.tier === "legendary" ? "ra-gold" : item.tier === "rare" ? "ra-rare" : "ra-blue";
     }
-    if (sound.checked && quiet()) speak(item);
+    if (!desktop && sound.checked && quiet()) speak(item);
     timer = setTimeout(() => {
       alert.className = "hidden";
       if (queue.length) notify(queue.shift());
     }, 5600);
   }
-  [1,2].forEach(n => {
-    $("ra-example-" + n).onclick = () => { if (data) notify(data.previews[n - 1], true); };
+  [1,2,3].forEach(n => {
+    $("ra-example-" + n).onclick = async () => {
+      if (!data) return;
+      const item = data.previews[n - 1];
+      try {
+        const result = await api("POST", "/achievements/preview", {id:item.id});
+        if (!result.desktop) notify(item, true);
+      } catch (e) { toast("Preview unavailable."); }
+    };
   });
   const sum = (sets, fn) => sets.reduce((n, s) => n + fn(s), 0);
   function paint() {
@@ -64,11 +81,25 @@ window.initAchievements = function ({$, api, esc, toast, token, quiet, quest, ma
     $("ra-disconnect").classList.toggle("hidden", !data.user);
     account.querySelector("summary").textContent = data.user ? "Account · " + data.user : "Connect RetroAchievements";
     const hero = $("ra-overview");
+    const pending = $("ra-pending");
+    const missed = data.pending || [];
+    pending.classList.toggle("hidden", !missed.length);
+    pending.replaceChildren();
+    if (missed.length) {
+      pending.innerHTML = '<strong>Possibly missing · ' + missed.length + '</strong>' +
+        '<p>' + esc(data.character) + ' appears to meet these milestones, but they are locked on ' +
+        esc(data.user) + '. Check the account link, then talk to Lorekeeper Isa in Lower Jeuno and sync again.</p>' +
+        missed.map(a => '<div>' + esc(a.title) + ' · ' + esc(a.kind) + ' ' + a.current +
+          ' / ' + a.target + '</div>').join("") +
+        '<div class="ra-line"><button class="btn">Open Lower Jeuno in Atlas</button>' +
+        '<a href="https://retroachievements.org/forums/topic/25139?comment=340299" target="_blank" rel="noopener">Sync advice ↗</a></div>';
+      pending.querySelector("button").onclick = () => map({zone:"Lower Jeuno",cells:[]});
+    }
     if (!total) {
       $("ra-list").replaceChildren();
       $("ra-goal").replaceChildren();
       hero.innerHTML = '<div class="ra-line ra-intro">' + medal +
-        '<div><strong>Final Fantasy XI</strong><div>Track the base game and three expansions. Try either notification below without an account.</div></div></div>';
+        '<div><strong>Final Fantasy XI</strong><div>Track the base game and three expansions. Preview alerts below without an account.</div></div></div>';
       return;
     }
     const percent = Math.floor(100 * earned / total);
@@ -129,6 +160,7 @@ window.initAchievements = function ({$, api, esc, toast, token, quiet, quest, ma
     $("ra-list").innerHTML = items.map(a => '<details class="ra-entry' + (a.date ? ' earned' : '') +
       '"><summary><span class="ra-icon">' + (a.date ? medal : '◇') + '</span><span><strong>' + esc(a.title) +
       '</strong><small>' + esc(a.set) + ' · ' + (a.date ? 'Unlocked ' + esc(a.date.slice(0,10)) : 'Locked') +
+      (a.percent == null ? "" : " · " + esc(a.tier) + " · " + esc(a.percent) + "%") +
       '</small></span><b>' + a.points + ' pts</b></summary><div class="ra-body">' + esc(a.description) +
       '<div class="ra-links"></div><a target="_blank" rel="noopener" href="https://retroachievements.org/achievement/' +
       a.id + '">RetroAchievements ↗</a></div></details>').join("") || "No achievements match your filters.";
@@ -150,6 +182,9 @@ window.initAchievements = function ({$, api, esc, toast, token, quiet, quest, ma
       if (!data) {
         sound.checked = result.voice;
         pop.checked = result.banner;
+        overlay.checked = result.overlay;
+        chime.checked = result.chime;
+        corner.defaultValue = corner.value = result.corner;
       }
       const changed = !data || data.user !== result.user;
       if (changed || action === "/connect") {
@@ -160,15 +195,16 @@ window.initAchievements = function ({$, api, esc, toast, token, quiet, quest, ma
       }
       const redraw = changed || JSON.stringify(data.sets.map(s => s.items)) !==
         JSON.stringify(result.sets.map(s => s.items)) || data.character !== result.character ||
+        JSON.stringify(data.pending) !== JSON.stringify(result.pending) ||
         JSON.stringify(data.suggestions) !== JSON.stringify(result.suggestions) ||
         action === "/connect" || result.new.length;
       data = result;
       status.classList.toggle("ra-error", !!data.error);
       status.textContent = data.error || (data.sets.length ?
-        "Last sync " + new Date(Math.max(...data.sets.map(s => s.updated))*1000).toLocaleString("en-US") +
-        " · Checks every 5 min · Select an expansion to filter" : "");
+        "Full sync " + new Date(Math.max(...data.sets.map(s => s.updated))*1000).toLocaleString("en-US") +
+        (data.desktop ? " · Recent unlocks every 30 s" : " · Checks every 5 min") + " · Select an expansion to filter" : "");
       if (redraw) paint();
-      if (data.new.length) {
+      if (!data.desktop && data.new.length) {
         queue = data.new.slice(1, 4);
         notify(data.new[0]);
         if (data.new.length > 4) toast(data.new.length + " new achievements. See Unlocked for all.");
@@ -184,7 +220,7 @@ window.initAchievements = function ({$, api, esc, toast, token, quiet, quest, ma
   };
   $("ra-disconnect").onclick = () => load("/disconnect");
   $("ra-sync").onclick = () => load("/sync");
-  load().then(() => { if (data?.user) load("/sync"); });
-  setInterval(() => { if (data?.user) load("/sync"); }, 300000);
-  return {open: () => load(), stop};
+  load().then(() => { if (data?.user && !data.desktop) load("/sync"); });
+  setInterval(() => { if (data?.user && !data.desktop) load("/sync"); }, 300000);
+  return {open: () => load(), stop, banner: (item, preview) => notify(item, preview, true)};
 };
