@@ -43,6 +43,10 @@ The wiki and the application update separately. Updating Eleven Companion keeps 
 
 Open **Help** in the app to search this guide offline. Questions and replies are in English.
 
+## Achievements in the development version
+
+Open **Achievements** to preview a banner and voice alert without an account. [Setup and controls](app/docs/help.md#achievements) cover linking HorizonXI to RetroAchievements, syncing the base game and three expansions, and following local guides and Atlas links. The optional sync sends your RetroAchievements username and Web API key to RetroAchievements. Keep the key private. Check [HorizonXI's third-party tool rules](https://horizonxi.com/rules) before use during play.
+
 ## Performance settings
 
 On first launch the app checks system RAM and dedicated GPU memory locally. It downloads **one** Qwen 3.5 chat model if missing. The smaller nomic-embed-text model powers wiki search. Speech uses a separate recognition model and the selected voice. No other Qwen sizes or voice packs are preloaded.

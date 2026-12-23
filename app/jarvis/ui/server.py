@@ -455,7 +455,8 @@ def create_app(hooks: UiHooks, publish_bus: PublishBus, config_path: Path | None
 
     def refresh_secrets() -> None:
         try:
-            secret_cache["v"] = [read_psxi_token(cfg_path)]
+            from jarvis.settings import achievement_account
+            secret_cache["v"] = [read_psxi_token(cfg_path), achievement_account(cfg_path)[1]]
         except Exception:  # noqa: BLE001
             secret_cache["v"] = []
 
@@ -809,6 +810,9 @@ def create_app(hooks: UiHooks, publish_bus: PublishBus, config_path: Path | None
         except Exception:  # noqa: BLE001
             return None
 
+    from jarvis.ui.achievement_routes import register_achievements
+    register_achievements(app, cfg_path, char_info, card_src, settings, data_dir_, refresh_secrets)
+
     def card_title(raw: str) -> str:
         t = "".join(" " if ord(c) < 32 else c for c in (raw or "")).strip()[:120]
         if not t:
@@ -1098,7 +1102,7 @@ def create_app(hooks: UiHooks, publish_bus: PublishBus, config_path: Path | None
                 rest = set()
             except Exception as e:  # noqa: BLE001
                 log.warning("on_settings_changed failed: %s", e)
-        live_free = {"map_grid_cols", "map_grid_rows"}  # read by the page itself
+        live_free = {"map_grid_cols", "map_grid_rows", "achievement_voice", "achievement_banner"}
         applied.extend(sorted(rest & live_free))
         pending.extend(sorted(rest - live_free))
         return {"settings": s, "applied": sorted(set(applied)), "pending": sorted(set(pending)),

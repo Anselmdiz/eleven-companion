@@ -1,0 +1,65 @@
+"""Local, token-protected writes and read-only views of achievement progress."""
+import re
+
+from fastapi import Body, HTTPException
+from fastapi.responses import Response
+
+from jarvis import achievements as ra, voices
+from jarvis.texts import say
+
+
+def register_achievements(app, path, character, cards, settings, root, refresh_secrets):
+    tracker = ra.Tracker(path, character)
+    app.state.achievements = tracker
+
+    @app.get("/achievements")
+    def progress():
+        prefs = settings()
+        return dict(tracker.snapshot(), voice=prefs["achievement_voice"], banner=prefs["achievement_banner"])
+
+    @app.post("/achievements/connect")
+    def connect(body: dict = Body(...)):
+        user, key = body.get("user"), body.get("key")
+        if not (isinstance(user, str) and re.fullmatch(r"[a-zA-Z0-9_.-]{1,64}", user)
+                and isinstance(key, str) and re.fullmatch(r"[!-~]{8,256}", key)):
+            raise HTTPException(400, "Enter a RetroAchievements username and Web API key.")
+        try:
+            result = tracker.sync((user, key))
+        except ValueError:
+            raise HTTPException(400, ra.ERROR) from None
+        refresh_secrets()
+        return result
+
+    @app.post("/achievements/disconnect")
+    def disconnect():
+        result = tracker.disconnect()
+        refresh_secrets()
+        return result
+
+    @app.post("/achievements/sync")
+    def sync():
+        return tracker.sync()
+
+    def lookup(body):
+        items = ra.flatten(tracker.state["sets"]) + ra.PREVIEWS
+        for item in items:
+            if item["id"] == body.get("id"):
+                return item
+        raise HTTPException(404, "Achievement unavailable.")
+
+    @app.post("/achievements/guide")
+    def guide(body: dict = Body(...)):
+        item = lookup(body)
+        if not cards:
+            return dict(quests=[], zones=[])
+        return ra.guide(item["description"], cards.snap())
+
+    @app.post("/achievements/voice")
+    def voice(body: dict = Body(...)):
+        item = lookup(body)
+        text = say("ra_unlocked").format(**item)
+        try:
+            audio = voices.achievement_wav(text, root / "voices", settings())
+        except Exception:
+            raise HTTPException(503, "Voice unavailable. Check your voice in Settings.") from None
+        return Response(audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})

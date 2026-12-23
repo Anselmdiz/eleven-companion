@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/static/brand/icon-180.png">
 <link rel="stylesheet" href="/static/leaflet/leaflet.css">
 <link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/achievements.css">
 </head>
 <body>
 <header class="top">
@@ -32,6 +33,7 @@
     <div class="eyebrow">Workspace</div>
     <button class="tab active" data-tab="assistant" aria-current="page" title="Assistant · Companion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 9 0 0 1-13 8l-5 2 1.5-5A9 9 0 1 1 21 11ZM7 11h2l2-4 2 8 2-4h2"/></svg><span>Companion</span></button>
     <button class="tab" data-tab="character" title="Character"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg><span>Character</span></button>
+    <button class="tab" data-tab="achievements" title="Achievements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v5m-4 2h8"/></svg><span>Achievements</span></button>
     <button class="tab" data-tab="atlas" title="Atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg><span>Atlas</span></button>
     <button class="tab" data-tab="quests" title="Quests & missions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h13a2 2 0 0 1 2 2v3h-4M6 4a2 2 0 0 1 2 2v11H3v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 1 2-2M8 17h5v2a2 2 0 0 0 2 2M11 9h3m-3 4h3"/></svg><span>Quests & missions</span></button>
     <button class="tab" data-tab="search" title="Search the knowledge base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg><span>Knowledge base</span></button>
@@ -108,6 +110,47 @@
       <small class="edition">HorizonXI edition</small>
     </aside>
   </section>
+  <section id="tab-achievements" class="panel">
+    <div class="ra-line"><h1>Achievements</h1>
+      <button class="btn hidden" id="ra-sync">Sync now</button>
+    </div>
+    <div id="ra-status" role="status"></div>
+    <div id="ra-overview" class="ra-box"></div>
+    <details id="ra-account" class="ra-box">
+      <summary>Connect RetroAchievements</summary>
+      <ol>
+        <li>With a character on <a href="https://horizonxi.com/" target="_blank" rel="noopener">HorizonXI</a>, link RetroAchievements in your HorizonXI account settings. If asked, put the verification code in your RA profile motto and confirm on HorizonXI. Never put an API key in your motto.</li>
+        <li>Open <a href="https://retroachievements.org/controlpanel.php" target="_blank" rel="noopener">RetroAchievements → Settings → Keys</a> and copy your Web API key.</li>
+        <li>Enter your RetroAchievements username and key here. Never enter your game password.</li>
+      </ol>
+      <form id="ra-form" autocomplete="off">
+        <label>RA username<input id="ra-user" required type="text" maxlength="64" spellcheck="false"></label>
+        <label>Web API key<input id="ra-key" required type="password" maxlength="256" autocomplete="new-password"></label>
+        <button id="ra-connect" class="btn active">Connect &amp; sync</button>
+        <button id="ra-disconnect" type="button" class="btn danger hidden">Disconnect</button>
+      </form>
+      <p class="muted small">Saved locally in secrets.toml. Sync sends these two fields to RetroAchievements only. Disconnect clears this connection and its local progress. Your game account stays linked.</p>
+      <p class="muted small">Check <a href="https://horizonxi.com/rules" target="_blank" rel="noopener">HorizonXI’s rules</a> before using third-party tools during play. This app does not interact with the game.</p>
+    </details>
+    <div class="ra-box ra-line ra-options">
+      <strong>Notifications</strong>
+      <label><input id="ra-pop" type="checkbox" checked>In-app banner</label>
+      <label><input id="ra-sound" type="checkbox" checked>Voice</label>
+      <span class="ra-spacer"></span>
+      <button class="btn" id="ra-example-1">Preview · 5 pts</button>
+      <button class="btn" id="ra-example-2">Preview · 25 pts</button>
+    </div>
+    <div id="ra-library" class="hidden">
+      <div id="ra-goal"></div>
+      <div class="ra-line ra-tools">
+        <input id="ra-search" type="text" placeholder="Search goals or locations…" aria-label="Search achievements">
+        <select id="ra-filter" aria-label="Achievement status"><option value="all">All achievements</option><option value="locked">Locked</option><option value="earned">Unlocked</option></select>
+        <span id="ra-count" class="muted"></span>
+      </div>
+      <div id="ra-list"></div>
+    </div>
+  </section>
+
   <section id="tab-atlas" class="panel">
     <div class="atlas-tabs subtabs">
       <button class="subtab active" id="atlas-online" type="button" aria-pressed="true">Interactive map</button>
@@ -435,10 +478,12 @@
 </main>
 </div>
 <div id="toast" class="toast hidden"></div>
+<div id="ra-alert" class="hidden" role="status" aria-live="polite"></div>
 
 <script src="/static/leaflet/leaflet.js"></script>
 <script src="/static/atlas-target.js"></script>
 <script src="/static/atlas.js"></script>
+<script src="/static/achievements.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

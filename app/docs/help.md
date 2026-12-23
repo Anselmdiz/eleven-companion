@@ -16,6 +16,7 @@ Eleven Companion answers HorizonXI questions in English. Hold the push-to-talk k
 | --- | --- |
 | Companion | Ask by voice or text. Check the player card, expand answers, follow sources, copy a reply or copy the conversation. |
 | Character | Inspect equipped gear and trained jobs. Record crafts and gil. Check public bazaar listings. |
+| Achievements | Sync your RetroAchievements progress, find a goal or preview a notification. |
 | Atlas | Search interactive maps, inspect exits, return to a destination or save your own pins. |
 | Quests & missions | Search a title or browse a nation’s mission chain. |
 | Knowledge base | Look up a wiki entry directly, even when the chat model is busy. |
@@ -97,6 +98,23 @@ These are real edits to your saved balance. Use your own amounts or restore your
 4. “I spent about 500 gil.” gives an estimate and keeps the saved amount. Correct the balance at any time with “I have 12,000 gil.”
 
 For skills, try “My Fishing is 10”, then “How can I level Fishing?” Select **Edit skill levels** on the player card to correct a value. If your main job is WHM 39 and BLM is capped at 19 as support, your trained Black Mage level can still be higher. Ask “What level is my Black Mage?” to check it.
+
+## Achievements
+
+HorizonXI awards Final Fantasy XI achievements through its own [RetroAchievements integration](https://retroachievements.org/forums/topic/25139). Eleven Companion reads the results. There is no game plugin to install. Check the [HorizonXI rules](https://horizonxi.com/rules) and get staff approval before using third-party tools during play.
+
+1. Sign in on [HorizonXI](https://horizonxi.com/) and create a character if needed. Link RetroAchievements from your account settings. If asked, put the temporary verification code in your RetroAchievements profile motto and confirm on HorizonXI. Never put an API key there. Follow any Discord verification prompts on the official site.
+2. Check that progress appears on [Final Fantasy XI](https://retroachievements.org/game/28275) while signed in. If an unlock is missing there, syncing this app cannot award it.
+3. Go to the [RetroAchievements control panel](https://retroachievements.org/controlpanel.php) and copy the Web API key under Keys. Open Achievements, enter your RA username and key, then select **Connect & sync**. Do not enter a game password or share the key in chat.
+4. For recommendations, set your public HorizonXI character under Settings and refresh Character. Use the character that belongs to the linked account. The app cannot verify that link. It compares current main job level and nation rank with explicit goals. It never grants credit from those values.
+
+The first successful sync of each set is silent. The app checks at startup and every five minutes while the window runs. **Sync now** reuses results for one minute. Results cover Final Fantasy XI, Rise of the Zilart, Chains of Promathia and Treasures of Aht Urhgan. Optional subsets are excluded. If a set fails, its previous results stay visible when available. Totals cover only displayed sets.
+
+Select an expansion to filter, then select it again to clear. Open a row for the official requirement and any matching local walkthrough or Atlas link. Try “What achievements can I unlock at my current level?”, “How many achievements are left in Zilart?” or “What are my latest achievements?” Answers use the last sync.
+
+**Preview** plays a fictional example without changing your progress. In-app banners appear inside Eleven Companion. Voice uses the selected local voice and the window's audio output. Pause or an active conversation can suppress speech. Up to four alerts play per batch. **Unlocked** lists all results, newest first.
+
+The username and Web API key are stored in the local secrets.toml file and sent to RetroAchievements on sync. Keep this file private. **Disconnect** removes these details and the local progress cache. It leaves the account link on HorizonXI intact.
 
 ## Prices
 

@@ -302,6 +302,7 @@
       loadCharacter(false, shortcut);
     }
     if (name === "help") loadHelp();
+    if (name === "achievements") achievements.open();
     if (name === "search") setTimeout(() => { const i = $("search-input"); i.focus(); i.select(); }, 30);
   }
   window.jarvisShowTab = showTab;
@@ -460,12 +461,14 @@
 
   // ---------- assistant
   function setState(s) {
+    if (s !== "IDLE") achievements.stop();
     $("voice-orb").dataset.state = s;
     const b = $("badge"); b.className = "badge state-" + s; b.textContent = STATE_LABELS[s] || s;
   }
   // ---------- chat thread
   // where an answer came from: [label, css class, tooltip]
   const ROUTE = {
+    achievements: ["Achievements", "perso", "Synced RetroAchievements profile"],
     whm_guide: ["WHM guide", "wiki", "Classic equipment guide with Horizon checks"],
     gear: ["Gear", "perso", "Equipment on your character sheet"],
     directions: ["Route", "graph", "Verified zone exits"],
@@ -1817,6 +1820,9 @@
   pollUpdate();
 
   // ---------- start
+  const achievements = window.initAchievements({$, api, esc, toast, token: TOKEN,
+    quiet: () => !settings._paused && !preview && (!$("voice-orb").dataset.state || $("voice-orb").dataset.state === "IDLE"),
+    quest: title => { showTab("quests"); openQuest(title); }, map: openDestination});
   (async () => {
     try {
       const [st, ws] = await Promise.all([api("GET", "/status"), api("GET", "/wiki-status")]);
@@ -1829,6 +1835,6 @@
       if (!document.hidden && $("conn").classList.contains("on") && $("tab-assistant").classList.contains("active")) refreshProfile();
     }, 45000);
     const h = location.hash.replace('#', '');
-    if (h === 'settings' || h === 'diag' || h === 'help' || h === 'search') showTab(h);
+    if (h === 'settings' || h === 'diag' || h === 'help' || h === 'search' || h === 'achievements') showTab(h);
   })();
 })();

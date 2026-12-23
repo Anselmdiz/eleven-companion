@@ -1,0 +1,89 @@
+#tab-achievements {max-width:1180px;margin:auto;overflow-wrap:anywhere}
+#tab-achievements h1 {margin:0 auto 0 0}
+.ra-line,.ra-links,#ra-form,.ra-options label,.ra-entry summary,.ra-points {
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap
+}
+#ra-status,#ra-goal {color:var(--muted);font-size:14px;margin:8px 0}
+#ra-status.ra-error {color:#ffd799}
+.ra-box,.ra-entry {border:1px solid var(--line);border-radius:11px;background:#0b1c29df;padding:14px 18px;margin:12px 0}
+#ra-overview {background:linear-gradient(110deg,#13374be6,#0b192bd9);border-color:#69d8ff44;padding:20px}
+.ra-intro,.ra-head,.ra-entry summary {flex-wrap:nowrap}
+.ra-intro {color:#c8dfef;gap:22px}
+.ra-intro strong,.ra-head strong {display:block;font:normal 26px/1.3 var(--display);letter-spacing:1px;color:white}
+.ra-medal {width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;color:#ffe1a0;flex:none}
+.ra-head {gap:18px}
+.ra-head small,#ra-alert small {color:var(--accent);text-transform:uppercase;letter-spacing:1.6px;font-size:12px;font-weight:600}
+.ra-ring,.ra-ring b,.ra-emblem,.ra-icon {display:grid;place-items:center;flex:none}
+.ra-ring {width:80px;height:80px;border-radius:50%;background:conic-gradient(var(--accent) var(--pct),#ffffff15 0)}
+.ra-ring b {width:70px;height:70px;border-radius:50%;background:#10273a;font-size:20px}
+.ra-points {margin-left:auto;color:#ffe1a0;font-size:23px;font-weight:600;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+.ra-points svg {width:38px;height:38px}
+.ra-sets {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:10px;margin-top:18px}
+.ra-sets button,#ra-goal button {background:#081722a6;border:1px solid var(--line);border-radius:8px;text-align:left;cursor:pointer;color:var(--text);padding:11px;font-size:14px}
+.ra-sets button:hover,.ra-sets button[aria-pressed=true],#ra-goal button:hover {border-color:var(--accent);background:#144058}
+.ra-sets progress {display:block;width:100%;height:6px;border:0;margin:11px 0 6px;accent-color:var(--accent)}
+.ra-sets progress::-webkit-progress-bar {background:#2a3c4b;border-radius:4px}
+.ra-sets progress::-webkit-progress-value {background:linear-gradient(90deg,#35adcf,#89f1fa);border-radius:4px}
+.ra-sets span,.ra-entry small {color:var(--muted);display:block;font-size:13px}
+#ra-account summary,.ra-entry summary {cursor:pointer}
+#ra-account summary {color:var(--accent);font-weight:500}
+#ra-account li {margin-bottom:6px}
+#ra-form {align-items:end}
+#ra-form label {flex:1;min-width:145px;font-size:14px;color:var(--muted)}
+#ra-form input {display:block;width:100%;min-width:0;margin-top:5px}
+.ra-spacer {flex:1}
+.ra-options {gap:9px}
+.ra-options label,.ra-options button,.ra-links button,.ra-options strong {font-size:14px;gap:5px}
+.ra-options .btn,.ra-links .btn {padding:6px 11px}
+#ra-goal button {width:100%;padding:12px 16px}
+#ra-goal span {color:var(--accent);margin-right:12px}
+.ra-tools {margin:16px 0;font-size:14px}
+#ra-search {flex:1;min-width:160px}
+#ra-filter {width:auto;margin:0}
+.ra-entry {margin:7px 0;padding:0}
+.ra-entry summary {padding:12px 16px;list-style:none}
+.ra-entry summary::after {content:"⌄";color:var(--muted)}
+.ra-entry[open] summary::after {transform:rotate(180deg)}
+.ra-entry summary:hover {background:#ffffff08}
+.ra-entry b {margin-left:auto;white-space:nowrap;font-size:14px;color:var(--muted)}
+.ra-icon {background:#182f42;width:40px;height:40px;border-radius:10px;color:#abbdcc;font-size:26px}
+.earned .ra-icon {background:#433723}
+.earned b {color:#ffe1a0}
+.ra-icon svg {width:28px;height:28px}
+.ra-body {padding:0 20px 16px 68px;color:#d4e4ee}
+.ra-links {margin:12px 0;color:var(--muted);font-size:14px}
+.ra-body a {font-size:14px}
+#ra-alert {--shine:#76e3ff;position:fixed;z-index:5000;bottom:26px;right:26px;
+  pointer-events:none;display:flex;align-items:center;gap:16px;padding:18px 22px;
+  width:min(440px,calc(100vw - 52px));border-radius:16px;border:1px solid var(--shine);
+  background:radial-gradient(circle at 12% 50%,#1d5770,#0a1c2b 52%,#102939);
+  box-shadow:0 12px 55px #000b,inset 0 0 24px #ffffff08;overflow:hidden;
+  animation:ra-enter 5.6s both}
+#ra-alert.ra-gold {--shine:#ffe197;background:radial-gradient(circle at 12% 50%,#77552c,#231f25 55%,#332a25)}
+#ra-alert strong {display:block;font:normal 23px/1.2 var(--display);letter-spacing:.6px;overflow-wrap:anywhere;margin-top:4px}
+#ra-alert small,#ra-alert b,.ra-emblem svg {color:var(--shine)}
+#ra-alert small {font-size:10px;letter-spacing:1.2px}
+#ra-alert b {margin-left:auto;white-space:nowrap}
+.ra-emblem {width:62px;height:62px;background:#07101e8f;border:1px solid var(--shine);border-radius:50%;box-shadow:0 0 18px #ffffff25;animation:ra-rise .8s both}
+.ra-emblem svg {width:43px;height:43px}
+#ra-alert::after,#ra-alert::before {content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff3 50%,transparent 65%);animation:ra-sheen 1.3s .24s both}
+#ra-alert::before {top:auto;height:3px;background:var(--shine);transform-origin:left;animation:ra-time 5.6s linear both}
+@keyframes ra-enter {
+  0%,100% {opacity:0;transform:translateY(25px)}
+  7%,92% {opacity:1;transform:translateY(0)}
+}
+@keyframes ra-rise {0% {transform:rotate(-40deg) scale(.3)} 62% {transform:rotate(8deg) scale(1.12)} 100% {transform:none}}
+@keyframes ra-sheen {from {transform:translateX(-100%)} to {transform:translateX(100%)}}
+@keyframes ra-time {to {transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce) {
+  #ra-alert,#ra-alert::before,.ra-emblem {animation:none}
+  #ra-alert::after {display:none}
+}
+@media(max-width:720px) {
+  .ra-head {gap:10px;flex-wrap:wrap}
+  .ra-points {font-size:18px}
+  .ra-intro strong,.ra-head strong {font-size:21px}
+  .ra-body {padding-left:16px}
+  .ra-spacer {display:none}
+  #ra-alert {padding:14px;gap:10px}
+}

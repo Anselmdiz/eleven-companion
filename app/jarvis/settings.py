@@ -68,6 +68,8 @@ SCHEMA: dict[str, Field] = {
     "vocabulary": Field(str, ""),
     "answer_length": Field(str, "normal", choices=("short", "normal", "long", "full")),
     "always_speak": Field(bool, False),  # typed questions and page buttons answered aloud too
+    "achievement_voice": Field(bool, True),
+    "achievement_banner": Field(bool, True),
     "ai_understanding": Field(bool, True),  # step 3: the AI translates questions and uses tools  # typed questions and page buttons answered aloud too
     "psxi_token": Field(str, "", secret=True),
     "character_name": Field(str, ""),
@@ -236,6 +238,21 @@ def _toml_value(v: Any) -> str:
     return json.dumps(str(v), ensure_ascii=False)  # a valid TOML basic string
 
 
+def achievement_account(path: Path) -> tuple[str, str]:
+    data = _read_toml(_secrets_path(path), tolerant=True)
+    return str(data.get("ra_user", "")), str(data.get("ra_key", ""))
+
+
+def save_secrets(path: Path, values: dict) -> None:
+    with _LOCK:
+        sp = _secrets_path(path)
+        current = _read_toml(sp)
+        current.update(values)
+        body = "# Local secrets of Eleven Companion. Never share this file.\n"
+        body += "".join(f"{k} = {_toml_value(v)}\n" for k, v in current.items() if v != "")
+        _atomic_write(sp, body, private=True)
+
+
 def save_settings(path: Path, changes: dict) -> dict:
     """Validate everything first, then write. Returns {settings, changed, restart_required}."""
     path = Path(path)
@@ -246,13 +263,7 @@ def save_settings(path: Path, changes: dict) -> dict:
         if plain:
             _atomic_write(path, _render(path, plain))
         if secrets:
-            sp = _secrets_path(path)
-            current = _read_toml(sp, tolerant=True)
-            current.update(secrets)
-            current = {k: v for k, v in current.items() if v != ""}
-            body = "# Local secrets of Eleven Companion. Never share this file.\n"
-            body += "".join(f"{k} = {_toml_value(v)}\n" for k, v in current.items())
-            _atomic_write(sp, body, private=True)
+            save_secrets(path, secrets)
     log.info("settings saved: %s", ", ".join(sorted(clean)))  # keys only, never values
     return {
         "settings": load_settings(path),

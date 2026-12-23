@@ -87,8 +87,18 @@ def _multi_preview(root: Path, name: str):
     return EnglishSynth(root, {"en": name})
 
 
+def achievement_wav(text: str, root: Path, settings: dict) -> bytes:
+    name = settings["voice_en"]
+    if not installed(name, root):
+        raise ValueError("Voice is not installed")
+    with _preview_lock:
+        return _render(name, root, settings["tts_length_scale"], settings["tts_volume"],
+                       settings["voice_speaker"], text)
+
+
 @lru_cache(maxsize=8)
-def _render(name: str, root: Path, length_scale: float, volume: float, speaker_id: int = 0) -> bytes:
+def _render(name: str, root: Path, length_scale: float, volume: float, speaker_id: int = 0,
+            text: str = "") -> bytes:
     # Cache the small WAV samples. All Kokoro voices share one inference session.
     import numpy as np
     from jarvis.texts import say
@@ -99,7 +109,7 @@ def _render(name: str, root: Path, length_scale: float, volume: float, speaker_i
         synth.piper.speaker_id = speaker_id
     else:
         synth = EnglishSynth(root, {"en": name})
-    samples, sr = synth(say("voice_sample", "en"), "en", length_scale)
+    samples, sr = synth(text or say("voice_sample", "en"), "en", length_scale)
     if not samples.size or not np.isfinite(samples).all() or not samples.any():
         raise ValueError("No audio from the selected voice")
     pcm = (np.clip(samples * volume, -1, 1) * 32767).astype("<i2")

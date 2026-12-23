@@ -1,6 +1,20 @@
 """Shared English phrases for spoken answers and details."""
 
 _TEXTS = {
+    "ra_unlocked": "Achievement unlocked! {title}. {points} points.",
+    "ra_missing": "Open Achievements and sync your RetroAchievements profile first.",
+    "ra_progress": "Your last sync shows {earned} of {total} achievements and {points} points.",
+    "ra_remaining": "Your last sync shows {count} remaining.",
+    "ra_missing_set": "I have no synced data for that expansion.",
+    "ra_stale": "Some sets could not refresh. These results may be incomplete or out of date.",
+    "ra_level": "Your current job is level {level}.",
+    "ra_rank": "Your current nation rank is {level}.",
+    "ra_next": "Your next target could be {title}. {description}",
+    "ra_unknown": "I couldn't verify a matching achievement in your synced sets.",
+    "ra_locked": "Still locked: {titles}.",
+    "ra_earned": "Unlocked: {titles}.",
+    "ra_no_target": "I couldn't verify a suitable next achievement from your current level or rank.",
+    "ra_goal": "{title}. {description}",
     "voice_sample": "Welcome back. Ready to head out? If you're looking for Moat Carp, try Knightwell in West Ronfaure.",
     "whm_obtain": "{item} — {hint}.",
     "whm_hq": "{item} is the high-quality result of crafting {base}. That {craft} recipe caps at {cap}.",

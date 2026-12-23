@@ -957,6 +957,7 @@ class JarvisApp:
             map_lookup=self.map_lookup, character=self.character, notes=self.notes,
             cache=self.cache, wiki_updated=self.cache_stamp, horizon=self.horizon_api)
         self.answerer.graph = getattr(self, "graph", None)
+        self.answerer.achievements = getattr(getattr(self.app, "state", None), "achievements", None)
         set_len = getattr(self.answerer, "set_answer_length", None)
         if set_len is not None:
             set_len(s.get("answer_length", "normal"))
@@ -1011,13 +1012,14 @@ class JarvisApp:
         from jarvis.updates import Updater, installed_folder
         self.updates = Updater(installed_folder(self.config_path), self.quit,
                                busy=lambda: not self.ready or self.turn_running() or self.wiki_running())
-        from jarvis.settings import read_psxi_token
+        from jarvis.settings import achievement_account, read_psxi_token
         from jarvis.ui.history import HistoryStore
         from jarvis.ui.server import UiHooks, create_app
         maps = cfg.data_dir / "maps"
         maps.mkdir(parents=True, exist_ok=True)
         self.history = HistoryStore(cfg.data_dir / "history.jsonl",
-                                    secrets=lambda: [read_psxi_token(self.config_path)])
+                                    secrets=lambda: [read_psxi_token(self.config_path),
+                                                     achievement_account(self.config_path)[1]])
         hooks = UiHooks(
             updates=self.updates,
             services=self._service_status,
@@ -1300,6 +1302,9 @@ class JarvisApp:
         from jarvis.texts import say
         state = getattr(self.answerer, "conversation", None)
         q = conversation.clean_disfluency(question)
+        from jarvis.achievements import is_question
+        if is_question(q):
+            return None
         from jarvis.tools.character import job_lookup
         if job_lookup(q, state.last() if state else None):
             return None

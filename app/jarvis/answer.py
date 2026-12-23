@@ -980,6 +980,13 @@ class Answerer:
                 t.record = False
                 self._say_only(t, say("reset_ack", lang), t0)
                 return
+        from jarvis import achievements
+        if achievements.is_question(q):
+            st.clear_pending()
+            t.timings["route_kind"] = "achievements"
+            t.record = False
+            self._say_only(t, achievements.answer(q, getattr(self, "achievements", None)), t0)
+            return
         p = st.pending()
         if p is not None:  # Eleven Companion asked something: is this its answer?
             yn = conv.yes_no(q)
