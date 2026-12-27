@@ -213,6 +213,8 @@ def _item(chunk):
     stats = {}
     # Never count a later conditional or hidden effect as a permanent bonus.
     for match in _STAT.finditer(_CONDITION.split(raw, 1)[0]):
+        if re.search(r"\b(?:ranged|magic|magical|pet:?|vs\.?)\s+$", raw[:match.start()], re.I):
+            continue
         if match.string[match.end():].lstrip().startswith(("~", "–", "to ")):
             continue
         key, value, unit = match.groups()
@@ -232,7 +234,9 @@ def _priorities(job):
                    "RDM": ("INT", "MND", "MP"), "SMN": ("MP", "MND"), "BRD": ("CHR", "MP"),
                    "PLD": ("DEF", "VIT", "HP"), "RNG": ("AGI", "ACCURACY"),
                    "MNK": ("ACCURACY", "STR", "ATTACK"), "THF": ("DEX", "AGI", "ACCURACY")}
-    if job in ("WAR", "DRK", "SAM", "DRG", "BST", "NIN"):
+    if job == "BST":
+        return ("CHR", "ACCURACY", "STR", "ATTACK")
+    if job in ("WAR", "DRK", "SAM", "DRG", "NIN"):
         return ("ACCURACY", "STR", "ATTACK")
     return preferences.get(job, ())
 
@@ -361,7 +365,8 @@ def progression(index, info, slot):
             continue
         best = {}
         for candidate in by_name.values():
-            if (candidate.slot != current.slot or candidate.family != current.family
+            if (re.search(r"^races?:", candidate.chunk.text, re.I | re.M)
+                    or candidate.slot != current.slot or candidate.family != current.family
                     or candidate.name in info.equipment.values()
                     or candidate.stats.get(metric, 0) <= current.stats[metric]
                     or _job_ok(info, candidate.chunk.text) is not True):
@@ -397,12 +402,18 @@ def obtain(index, routes, lang):
 def acquisition(index, titles, lang):
     hints = {}
     for title, passages in index.chunks_for_titles(titles).items():
+        exclusive = any(_wiki_flags(p.chunk.text).get("ex") for p in passages if p.chunk.rank == 1)
         for passage in passages:
             c = passage.chunk
             if c.rank != 1:
                 continue
-            if _wiki_flags(c.text).get("ah") is True:
+            if not exclusive and _wiki_flags(c.text).get("ah") is True:
                 hints.setdefault(title, "Auction House")
+            if c.section.lower() == "bcnm":
+                battle = re.search(r"^Name \| Zone \| Level[^\n]*\n([^|\n]+) \| ([^|\n]+) \| Level (\d+)\b",
+                                   c.text, re.M)
+                if battle:
+                    hints[title] = say("gear_battle", lang).format(name=battle[1], zone=battle[2], level=battle[3])
             if c.section.lower().startswith("synthesis"):
                 recipe = dict(re.findall(r"^(craft|cap|result|hq result):[ \t]*(.+)$", c.text, re.M))
                 if not all(recipe.get(k) for k in ("craft", "cap", "result")):

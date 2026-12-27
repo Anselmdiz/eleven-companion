@@ -86,7 +86,7 @@ def request(question, last):
     if (gear.comparison_job(q) not in ("", "WHM") or re.search(
             r"\b(?:fishing|crafting|main job|sub job|job level|leveling|skill up|unlock)\b", q) or
             (not obtain and re.search(r"\b(?:where|how much|price|cost|drop|quest|missions?|am i wearing|do i have|"
-                      r"have equipped|currently wearing|can i equip|can i wear|what level am i)\b", q))):
+                      r"have equipped|currently wearing|can i equip|can i wear|what level do i need|what level am i)\b", q))):
         return None
     role = next((k for k, pattern in _ROLES.items() if re.search(rf"\b(?:{pattern})\b", q)), "")
     slots = [m.lastgroup for m in gear._SLOT.finditer(q)]

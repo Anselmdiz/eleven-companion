@@ -99,6 +99,9 @@ def clean_disfluency(text: str) -> str:
     out = re.sub(r"\s+([,.…])", r"\1", out)
     out = re.sub(r"([,.?!])[,.]+", r"\1", out)
     out = re.sub(r"^[\s,.…]+", "", out)
+    if re.search(r"\b(?:to|from|in|route|travel|lore|lorewise|about)\b", out, re.I):
+        out = re.sub(r"\b(?:sandoria|san dryad)\b", "San d'Oria", out, flags=re.I)
+        out = re.sub(r"\bjuno\b", "Jeuno", out, flags=re.I)
     return out.strip() or text.strip()
 
 
@@ -312,6 +315,8 @@ _CRAFT = r"(" + "|".join(sorted(CRAFT_WORDS, key=len, reverse=True)) + r")"
 # or "I have 2 fishing rods"); persisted to player_notes.json, so the bar is high.
 _LV = r"(?:\s+(?:skill|level|lvl|niveau))?"
 _CRAFT_RES = [
+    re.compile(r"^(?:change|set|update) my " + _CRAFT + r" level to (?:level )?" + _NUM + r"$"),
+    re.compile(r"^my " + _CRAFT + r" (?:craft level is at|level is craft|level got to) level " + _NUM + r"$"),
     # "my fishing is 30", "my fishing skill is at 30", "my fishing level's 30"
     re.compile(r"\bmy " + _CRAFT + _LV + r"(?:\s+is|'s|\s*=|\s*:)(?:\s+at)?(?:\s+level)?\s+"
                + _NUM + r"\b"),
@@ -421,6 +426,8 @@ def _money(text: str) -> int | None:
 def wallet_amount(question: str, recent_gil: bool = False) -> tuple[str, int] | None:
     """Only an unambiguous standalone declaration can overwrite the saved balance."""
     q = " ".join(fold(question).split()).strip(" .!")
+    q = re.sub(r"^(?:(?:ok(?:ay)?|hey|jarvis)[, ]+)+", "", q)
+    q = re.sub(r",? (?:do the math|update my balance|please)$", "", q)
     m = _WALLET.fullmatch(q.rstrip("?").strip())
     if not m:
         buy = _PURCHASE.fullmatch(q)

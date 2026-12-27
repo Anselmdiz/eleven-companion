@@ -199,7 +199,7 @@ _SELF = {
              r"(?:je suis|j'ai) (?:au )?quel (?:rang|rank)", r"quel (?:rang|rank) (?:suis-je|ai-je)"],
     "nation": [r"(?:what is )?my (?:home )?nation", r"what nation am i (?:in|from)",
                r"(?:quelle est |c'est quoi )?ma nation"],
-    "gil": [r"how (?:much|many) (?:gils?|money) (?:do i have|have i got)",
+    "gil": [r"how (?:much|many) (?:gils?|money) (?:(?:do )?i have|have i got)(?: left)?",
             r"(?:what is |show )?my (?:gil(?:s| balance| count)?|money|balance)",
             r"(?:combien (?:de (?:gils?|guildes?)|d'argent) (?:j'ai|ai-je)|j'ai combien de (?:gils?|guildes?))",
             r"(?:quel est |c'est quoi )?mon solde(?: (?:de|en) gils?)?", r"mes gils?"],

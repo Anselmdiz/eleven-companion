@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 
 from jarvis import gear
+from jarvis.consistency import _wiki_flags
 from jarvis.knowledge.index import Passage
 from jarvis.knowledge.refclean import _POST75
 from jarvis.router import lore_subject
@@ -134,7 +135,7 @@ def _festival(index, title, pages):
     return None
 
 
-def _obtain(index, title, pages):
+def _obtain(index, title, pages, extended):
     event = _festival(index, title, pages)
     if event:
         return event
@@ -143,14 +144,60 @@ def _obtain(index, title, pages):
     hint = gear.acquisition(index, [title], "en").get(title)
     if hint:
         text = say("whm_ah" if hint == "Auction House" else "whm_obtain").format(item=title, hint=hint)
-        return QuickAnswer(title, "item", text, pages, text)
+        flags = _wiki_flags("\n".join(p.chunk.text for p in pages))
+        extra = []
+        for p in pages:
+            match = re.search(r"^Name \| Level \| Zone[^\n]*\n([^|\n]+) \| (\d+(?:[-–]\d+)?) \|", p.chunk.text, re.M)
+            if match and match[1] in hint:
+                extra.append(say("source_level").format(level=match[2]))
+                break
+        if flags.get("ex"):
+            extra.append(say("source_ex"))
+        elif flags.get("ah") and hint != "Auction House":
+            extra.append(say("source_ah"))
+        detail = " ".join([text, *extra])
+        return QuickAnswer(title, "item", detail if extended else text, pages, detail)
     return None
 
 
-def lookup(index, question, previous):
+def _structured(index, q):
+    """Match complete titles before a quest can be shortened to an NPC name."""
+    support = re.fullmatch(r"how (?:do|can) i unlock (?:my |a |the )?(?:sub ?job|support job)", q, re.I)
+    quest = re.fullmatch(r"where (?:do|can) i (?:start|begin) (?:the quest )?(.+)", q, re.I)
+    monsters = re.fullmatch(r"(?:which|what|list)(?: the)? (?:notorious monsters|nms)(?: are)? in (.+)", q, re.I)
+    if not (support or quest or monsters):
+        return None
+    raw = "Support Job" if support else (quest or monsters)[1]
+    title = index.match_title(raw, cutoff=95)
+    if not title or _key(title) != _key(raw) or _POST75.search(title):
+        return None
+    pages = [p for p in index.page_chunks(title) if p.chunk.rank == 1]
+    names = []
+    for p in pages:
+        text = p.chunk.text
+        if support and p.chunk.section.lower() == "how to obtain" and "Level " in text:
+            body = " ".join(text.removeprefix(title + " - " + p.chunk.section).split()).replace(" ,", ",")
+            return QuickAnswer(title, "plain", body, [p], body)
+        if quest:
+            start = re.search(r"^Start: (.+)\nStart Location: (.+)$", text, re.M)
+            if start:
+                line = say("quest_start").format(title=title, npc=start[1], place=start[2])
+                return QuickAnswer(title, "plain", line, [p], line)
+        if monsters and p.chunk.section.lower().startswith("notorious monsters"):
+            names.extend(re.findall(r"^Name: ([^;\n]+);", text, re.M))
+    if names:
+        names = list(dict.fromkeys(names))
+        line = say("zone_nms").format(title=title, names=", ".join(names[:4]))
+        return QuickAnswer(title, "plain", line, pages, "\n".join("- " + n for n in names))
+
+
+def lookup(index, question, previous, extended=False):
     if not hasattr(index, "chunks_for_titles") or not hasattr(index, "match_title"):
         return None
     q = question.strip(" ?!.").replace("’", "'")
+    result = _structured(index, q)
+    if result:
+        return result
     subject = lore_subject(q)
     if subject:
         title = index.match_title(subject, cutoff=85)
@@ -163,6 +210,8 @@ def lookup(index, question, previous):
     q = re.sub(r"^and ", "", q, flags=re.I)
     request = re.fullmatch(r"(?:(?:can you |could you )?tell me (?:more )?about|what is|what'?s|describe) "
                            r"(?:the |a |an )?(.+)", q, re.I)
+    request = request or re.fullmatch(r"what does (?:the )?(.+) do", q, re.I)
+    request = request or re.fullmatch(r"what level do i need to (?:wear|equip|use) (?:the )?(.+)", q, re.I)
     obtain = re.fullmatch(r"(?:(?:how|where) (?:do|can|would) i (?:unlock|obtain|get|acquire)|"
                           r"i (?:wanna|want to) get) (?:the |a |an )?(.+?)(?:,? how do i (?:do|get it))?", q, re.I)
     raw = (request or obtain)[1] if request or obtain else q
@@ -186,7 +235,7 @@ def lookup(index, question, previous):
         return None
     pages = [p for p in index.page_chunks(title) if p.chunk.rank == 1]
     if obtain:
-        return _obtain(index, title, pages) if pages else None
+        return _obtain(index, title, pages, extended) if pages else None
     for p in pages:
         item = gear._item(p.chunk)
         if not item or not item.description or not item.stats:

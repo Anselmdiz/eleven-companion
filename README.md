@@ -37,7 +37,7 @@ The wiki and the application update separately. Updating Eleven Companion keeps 
 | Check gear, trained levels and personal notes | [Character](app/docs/help.md#character). Ask “What level is my Black Mage?” then “And as a subjob?” |
 | Find enemies, routes and fishing spots | [Atlas and personal pins](app/docs/help.md#maps-and-pins). Switch layers or select a route step to inspect a grid square. |
 | Look up a quest or plan nation missions | [Search](app/docs/help.md#search). Try “Smash the Orcish Scouts” in **Quests & missions**. Rank alone cannot tell which mission you completed last. |
-| Compare gear options | Ask about a slot, then specify a job, goal or budget. [White Mage advice](app/docs/help.md#search) also uses a community guide. |
+| Compare gear options | Ask “What is my cheapest upgrade?” to compare single-item medians for verified improvements. Narrow the search by slot, job or stat. [White Mage advice](app/docs/help.md#search) also uses a community guide. |
 | Check auction prices | [Optional PSXI setup](app/docs/help.md#prices). Prices are historical medians. |
 | Fix a problem | [Troubleshooting](app/docs/help.md#troubleshooting). Run **Diagnostics → Quick check** and review the report before sharing. |
 

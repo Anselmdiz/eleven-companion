@@ -23,7 +23,7 @@ from rapidfuzz import fuzz
 
 from jarvis import conversation as conv
 from jarvis import directions, gear, locations, nation_missions
-from jarvis.knowledge import quick, whm
+from jarvis.knowledge import advice, quick, whm
 from jarvis import craft_answers
 from jarvis import graph_answers
 from jarvis import understand
@@ -39,7 +39,7 @@ from jarvis.logs import get_logger
 from jarvis.prompts import NO_ANSWER, build_messages
 from jarvis.router import PRICE_RE, _STRONG_PRICE, Route, price_item, route as default_route
 from jarvis.texts import say
-from jarvis.router import own_item, own_job, self_question
+from jarvis.router import needs_clarify, own_item, own_job, self_question
 from jarvis.tools.character import (CharacterInfo, JobUnlock, LevelComparison,
                                       character_context, compare_level, job_unlock,
                                       job_unlock_question, level_question, job_lookup, job_level,
@@ -1015,7 +1015,16 @@ class Answerer:
             return
         topic = self_question(q)
         recent = st.turns()
-        wallet = conv.wallet_amount(q, recent_gil=bool(recent and recent[-1].route == "gil"))
+        recent_gil = bool(recent and recent[-1].route == "gil")
+        wallet = conv.wallet_amount(q, recent_gil=recent_gil)
+        if recent_gil and re.fullmatch(r"how (?:many|much) (?:do )?i have(?: left)?[ ?.]*", q, re.I):
+            topic = "gil"
+        forecast = re.fullmatch(r"(?:what(?:'s| is)|how(?:'s| is)) the weather (?:like )?in (.+?) "
+                                r"(?:today|right now|now|tomorrow)[ ?.]*", q, re.I)
+        if forecast and not self._place(forecast[1]):
+            t.timings["route_kind"] = "wiki"
+            self._not_found(t, t0)
+            return
         name = getattr(self.character, "name", "") or self.cfg.character_name
         if topic == "gil" or wallet:
             self._wallet_answer(t, name, wallet, t0)
@@ -1026,6 +1035,12 @@ class Answerer:
         job = job_lookup(q, st.last())
         if job:
             self._self_answer(t, "job_level", t0, q, job=job)
+            return
+        suggestion = advice.request(q, st.last())
+        if suggestion:
+            t.mode, t.gear_slot, t.gear_job = suggestion.mode, suggestion.slot, suggestion.job
+            t.gear_goal, t.guide_level = suggestion.goal, suggestion.level
+            self._self_answer(t, "advice", t0, q)
             return
         guide = whm.request(q, st.last())
         if guide and self._whm_answer(t, guide, t0):
@@ -1054,7 +1069,7 @@ class Answerer:
         if quick.level_advice(q):
             direct = quick.party_camp(self.index, self._player())
         else:
-            direct = quick.lookup(self.index, q, st.last())
+            direct = quick.lookup(self.index, q, st.last(), self.answer_length in ("long", "full"))
         if direct:
             t.entity, t.mode, t.passages = direct.title, direct.mode, direct.passages
             t.timings["route_kind"] = "wiki"
@@ -1147,6 +1162,13 @@ class Answerer:
             t.timings["route"] = self._ms(t0)
             t.timings["route_kind"] = "price"
             self._price(t, entity, t0, q)
+            return
+        if (needs_clarify(q) and (not self.character or "in the game" in q.lower())
+                and re.fullmatch(r"(?:what(?:'s| is) |which is )?(?:the )?best "
+                                 r"(?:weapon|sword|dagger|staff|wand|armor|bow|axe|shield|gear|equipment)s?"
+                                 r"(?: in the game| on horizon(?:xi)?)?[ ?.]*", q, re.I)):
+            t.timings["route_kind"] = "clarify"
+            self._say_only(t, say("clarify_job_level"), t0)
             return
         if self._graph_answer(t, q, titles, t0):
             return
@@ -2139,6 +2161,108 @@ class Answerer:
                 lines.append("  · " + hints[choice.name])
         self._finish_gear(t, lines, first, t0)
 
+    def _advice_answer(self, t, info, t0):
+        t.timings["route_kind"] = "gear"
+        job = t.gear_job or info.main_job
+        if not job:
+            self._say_only(t, say("gear_no_profile"), t0)
+            return
+        title, trained = job_level(info, job, False)
+        level = t.guide_level if t.guide_level is not None else (info.main_level if job == info.main_job else trained)
+        if level is None or (not level and t.guide_level is None):
+            self._say_only(t, say("gear_unknown_level").format(job=title), t0)
+            return
+        if not 1 <= level <= 75:
+            self._say_only(t, say("guide_limit"), t0)
+            return
+        if job != info.main_job or level != info.main_level:
+            if t.mode == "bargain":
+                self._say_only(t, say("gear_live_only"), t0)
+                return
+            t.mode = "job_guide"
+        t.gear_job = job
+        guide = t.mode == "job_guide"
+        target = dataclasses.replace(info, main_job=job, main_level=level)
+        options = advice.candidates(self.index, target, t.gear_slot, t.gear_goal, guide)
+        if not options:
+            if t.mode == "advisor" and not t.gear_goal and gear.progression(self.index, info, t.gear_slot):
+                self._gear_answer(t, info, True, t0)
+                return
+            self._say_only(t, say("guide_missing" if guide else "gear_no_fit").format(job=job, level=level), t0)
+            return
+        lines = [f"**{job} {level}**"]
+        spoken = []
+        if t.mode == "bargain":
+            t.say(say("gear_scan").format(job=job, level=level), t_ms=self._ms(t0))
+            timeout = self.cfg.price_timeout_s
+            priced = _Bg(lambda: advice.market_choices(self.prices, options, timeout), "upgrade-prices").wait(timeout)
+            if t.stopped():
+                return
+            if priced:
+                options = priced
+                first = priced[0]
+                amount = first.price.median
+                count = len({p.item.name for p in priced})
+                spoken.append(say("gear_lowest" if count > 1 else "gear_one_price").format(
+                    item=first.item.name, price=f"{amount:,}", count=count))
+                limit = gear.budget(t.question)
+                if limit is not None:
+                    key = "gear_above" if amount > limit else "gear_below" if amount < limit else "gear_equal"
+                    spoken.append(say(key).format(delta=f"{abs(amount - limit):,}"))
+                notes = self.conversation.notes
+                balance = notes.get_gil(info.name) if notes and info.name else None
+                if balance is not None:
+                    key = "gear_saved_short" if amount > balance else "gear_saved_left"
+                    spoken.append(say(key).format(delta=f"{amount - balance:,}", amount=f"{balance - amount:,}"))
+            else:
+                spoken.append(say("gear_unpriced"))
+        picks = list(advice.per_slot(options))
+        t.entity = picks[0].item.name
+        hints = gear.acquisition(self.index, [p.item.name for p in picks], t.lang)
+        price_sources = []
+        for i, pick in enumerate(picks):
+            item, old, stat = pick.item, pick.current, pick.metric
+            slot = _SLOT_NAMES["en"][pick.slot]
+            t.passages.append(Passage(item.chunk, 1.0))
+            if pick.guide:
+                t.passages.append(pick.guide)
+            if old:
+                t.passages.append(Passage(old.chunk, 1.0))
+                line = say("gear_gain").format(slot=slot, old=old.name, item=item.name, stat=stat,
+                                                before=old.stats[stat], after=item.stats[stat])
+            else:
+                line = say("guide_pick" if i == 0 else "guide_more").format(
+                    job=job, level=level, item=item.name, slot=slot, need=item.level)
+            if i == 0 or (guide and i < 3):
+                spoken.append(line)
+            if i == 0 and not guide and pick.guide and t.mode != "bargain":
+                spoken.append(say("gear_guide_match").format(guide=pick.guide.chunk.page_title, item=item.name))
+            lines.extend(["", f"**{slot.title()} · {item.name} · Level {item.level}**", line])
+            if old:
+                lines.append(f"- {old.name} · {old.description}")
+            lines.append(f"- {item.name} · {item.description}")
+            if pick.guide:
+                lines.append(f"- {pick.guide.chunk.page_title}")
+            if item.name in hints:
+                lines.append("- " + hints[item.name])
+            if pick.price:
+                lines.append(f"- PSXI · {pick.price.median:,} gil (single-item median)")
+                price_sources.append(Source(item.name, pick.price.url, 1))
+        if not guide and t.gear_slot == "all":
+            covered = {p.slot for p in picks}
+            omitted = [v for k, v in info.equipment.items() if v and k not in covered]
+            if omitted:
+                lines.append(say("gear_omitted") + " · " + ", ".join(omitted))
+        if any(p.guide and p.guide.chunk.rank == 2 for p in picks):
+            spoken.append(say("base_game_tag"))
+        elif not picks[0].guide:
+            lines.append(say("gear_catalog_only"))
+        for sentence in spoken:
+            t.say(sentence, t_ms=self._ms(t0))
+        sources = _dedupe_sources(t.passages) + price_sources
+        summary = [line for line in spoken if line not in lines]
+        t.put(Detail(_detail_md("\n".join([*summary, *lines]), sources), sources))
+
     def _gear_answer(self, t, info, upgrade, t0):
         lang, slot = t.lang, t.gear_slot
         names = _SLOT_NAMES[lang]
@@ -2293,6 +2417,9 @@ class Answerer:
             return
         if mission_query:
             self._mission_answer(t, info, mission_query, question, t0)
+            return
+        if topic == "advice":
+            self._advice_answer(t, info, t0)
             return
         if t.gear_slot:
             self._gear_answer(t, info, topic == "upgrade", t0)

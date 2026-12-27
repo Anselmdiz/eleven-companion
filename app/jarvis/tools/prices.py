@@ -166,6 +166,19 @@ class PriceClient:
         e = self._match(item, data)
         if e is None:
             return None
+        return self._info(e)
+
+    def exact_prices(self, names, timeout: float) -> dict[str, PriceInfo]:
+        """One snapshot, no fuzzy matching or item names sent to the server."""
+        if not self.available():
+            return {}
+        wanted = {name.casefold() for name in names}
+        return {row["itemName"].casefold(): self._info(row)
+                for row in self._market(timeout) or ()
+                if (row.get("itemName") or "").casefold() in wanted}
+
+    @staticmethod
+    def _info(e):
         ah = e.get("ah") or {}
         single, stack = ah.get("single") or {}, ah.get("stack") or {}
         return PriceInfo(

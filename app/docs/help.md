@@ -86,6 +86,12 @@ The character sheet includes your portrait when available, equipment, jobs, craf
 
 Eleven Companion compares the active job and level with the item's requirements. An upgrade can trade one bonus for another. Compare the full stats in chat. The level shown beside an item is its minimum level. A future option is not a recommendation to wait until that level.
 
+Ask “What can I upgrade in my main hand?” or “What can I upgrade for cheap?” For a full comparison, ask “What should I upgrade across all my gear?” Read the item details for trade-offs. A higher value for one stat does not guarantee a stronger build. A comparison needs a known equipped item and a shared stat. Weapons stay in the same family.
+
+“What's the cheapest upgrade for my character?” compares available PSXI single-item medians for verified improvements. It skips out-of-stock entries, stacks and uncertain matches. These are historical prices. Some items have no price or stock information. “And for my body?” narrows the comparison. Asking for advice never spends gil.
+
+Try “Show me the Black Mage equipment guide at level 19.” Without a level, Eleven uses the trained job level from your character sheet. Guides cover some jobs and slots only. For other jobs, you can still compare your active equipment against Horizon item records.
+
 Skill levels and your gil balance are local entries saved per character. Enter zero for a known zero. Clear an entry to mark it unknown. The app does not automatically read a private inventory, wallet or mission log.
 
 ### Try a practice budget
@@ -95,7 +101,8 @@ These are real edits to your saved balance. Use your own amounts or restore your
 1. “I have 15k gil.” saves 15,000 for the selected character.
 2. “Can I afford 3,000 gil?” checks the cost without changing your balance.
 3. “I spent 3,000 gil.” subtracts the expense once. “How much gil do I have?” should now report 12,000. Repeating the expense subtracts it again.
-4. “I spent about 500 gil.” gives an estimate and keeps the saved amount. Correct the balance at any time with “I have 12,000 gil.”
+4. With 50,000 gil saved, “Okay, I spent a thousand and three hundred gil” leaves 48,700 gil.
+5. “I spent about 500 gil.” gives an estimate and keeps the saved amount. Correct the balance at any time with “I have 12,000 gil.”
 
 For skills, try “My Fishing is 10”, then “How can I level Fishing?” Select **Edit skill levels** on the player card to correct a value. If your main job is WHM 39 and BLM is capped at 19 as support, your trained Black Mage level can still be higher. Ask “What level is my Black Mage?” to check it.
 

@@ -106,5 +106,5 @@ def run_agent(llm, question: str, lang: str, player_line: str | None, box, cance
                 msgs.append({"role": "tool", "content": r.text, "tool_name": name})
             continue
         text = (msg.get("content") or "").strip()
-        return AgentResult(text, used, capped) if text else None
+        return AgentResult(text, used, capped) if text and used else None
     return None
